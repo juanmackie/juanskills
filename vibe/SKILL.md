@@ -24,6 +24,12 @@ Read the project: instructions, code, tests, runnable workflows. Derive at least
 
 Call `vibe_discover` per topic. When results describe broad products only, inspect their implementations and run up to three further targeted searches for the mechanism that matters.
 
+Also check these continuously updating sources for fresh candidates:
+
+- https://github.com/trending
+- https://news.ycombinator.com/newest
+- https://github.com/topics/{topic} (replace `{topic}` with a focused mechanism, e.g. `performance`, `caching`, `agentic-coding`)
+
 For mechanisms with research literature (algorithms, data structures, scheduling, compression, caching, model inference), also search arXiv directly — `vibe_discover` does not cover it. See [Searching arXiv](#searching-arxiv).
 
 Turn the results into a backlog of 1–20 candidates: title, full source URL, testable hypothesis. Copy the URL from a real result (`github.repositories[].url`) or from a source you inspected, such as an arXiv abstract page.
