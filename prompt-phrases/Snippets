@@ -35,3 +35,5 @@ Enforce modularity, dependency direction, complexity budgets, and standards via 
 Keep navigability high: clear entry points, consistent naming, searchable structure so agents (and humans) orient quickly.
 
 Read this entire project and find everything that's broken, inconsistent, inefficient, or no longer needed. Fix what you're sure about and list the rest for me to review
+
+Read all of the code comments in the codebase and identify the ones that describe a workaround, special case, hack for some problem, justification for ad hoc behavior, etc. I suspect these are accumulating and leading to similar copy-paste workarounds. The code should be fixed in place, followed by removal of any comment that justified its original inconsistent design. Be unreasonably ambitious and bold. Do not be afraid to rewrite parts that need it. If something is wrong, you do not have to write a layer on top of it to make it right. Just delete and start over from scratch. We are prioritizing a bug-free code base, not a code base with band-aids.
