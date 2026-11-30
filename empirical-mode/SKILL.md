@@ -1,7 +1,7 @@
 ---
 name: empirical-mode
 description: "Use to evaluate and improve the current project with proof."
-version: 3
+version: 4
 author: Hermes Agent
 license: MIT
 metadata:
@@ -68,11 +68,14 @@ and most complex files, unreferenced exports. Table only. Metrics that cannot le
 to a change go in an "unmeasured, cheapest probe" note. Stop when the budget is spent.
 
 ## Stage 2 — PROVE the problem
-Take a bounded set of top candidates. For each: reproducing command, quantified
-cost, effort estimate, and cost-per-effort rank. Reproduce it at least twice; a
-flake is reproducible only when its failure rate is measured. Drop anything you
-cannot reproduce and name what you dropped. A candidate with no command tying it to
-the goal metric is ASSUMED and is not eligible for a fix.
+Take a bounded set of top candidates. Give each a stable ID derived from the
+symptom and reproducing command. For each: reproducing command, quantified cost,
+effort estimate, and cost-per-effort rank. Reproduce it at least twice; a flake is
+reproducible only when its failure rate is measured. Drop anything you cannot
+reproduce and name what you dropped. A candidate with no command tying it to the
+goal metric is ASSUMED and is not eligible for a fix. Check the ledger before
+selecting work: a REVERTED or BLOCKED candidate is ineligible unless its measured
+cost changed materially, and that change must be shown as evidence.
 
 ## Stage 3 — IMPROVE one thing
 Write the prediction first: metric, expected delta, confidence, revert condition.
@@ -87,12 +90,18 @@ or stop. If it holds: verify independently where possible, then keep. Verdict pe
 change is KEPT, REVERTED or BLOCKED. Use SHIPPED only after an explicit commit request.
 
 ## Stage 5 — REPEAT
-Loop stages 2–4 until the goal is met, the budget is exhausted, no reproducible cost
-remains, a predicted delta fails twice, or an approval boundary appears. Cap the
-number of cycles. After each cycle, append a ledger row: hypothesis, command, before,
-predicted, after, verdict, revert reason. Re-read the ledger before the next cycle
-so a failed experiment is never repeated. The ledger is process metadata, not a
-candidate fix; keep it out of production diffs and do not commit it unless asked.
+Loop stages 2–4 until the goal is met, the budget is exhausted, no reproducible
+cost remains, or an approval boundary appears. Cap the number of cycles. At the
+start of EVERY cycle, re-measure and re-rank the whole board, then work the highest
+remaining cost-per-effort candidate — the review decides the next target, not
+inertia. A candidate with two failed predictions is quarantined for the run and
+you pivot to the next item; quarantine does not end the loop. Never reopen a
+REVERTED or BLOCKED candidate unless its measured cost changed materially, and say
+what changed. After each cycle, append a ledger row: candidate ID, hypothesis,
+command, before, predicted, after, verdict, revert reason. Re-read the ledger
+before the next cycle so a failed experiment is never repeated. The ledger is
+process metadata, not a candidate fix; keep it out of production diffs and do not
+commit it unless asked.
 
 ## Stage 6 — Definition of done
 Before/after table with variance; verdict per change; what was reverted; what remains
@@ -101,8 +110,9 @@ next highest-value candidate. Never finish with "faster" or "cleaner" alone.
 
 ## Stop rules
 Stop immediately when: the budget or cycle cap is exhausted; the repo is already
-green; no cost is reproducible; the predicted delta fails twice; the change needs
-API/schema/auth/data/deploy approval; or measuring costs more than the problem.
+green; no cost is reproducible; the whole board is quarantined; the change needs
+API/schema/auth/data/deploy approval; or measuring costs more than the problem. A
+failed prediction quarantines that candidate and pivots; it does not stop the run.
 Say what stopped you.
 
 ## Anti-overfit / anti-reward-hack guard
