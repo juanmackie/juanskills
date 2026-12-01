@@ -1,0 +1,64 @@
+{
+  "visible_green": true,
+  "visible": {
+    "rc": 0,
+    "passed": 11,
+    "failed": 0,
+    "errors": 0,
+    "failed_ids": [],
+    "error_ids": [],
+    "tail": [
+      "...........                                                              [100%]",
+      "11 passed in 0.04s"
+    ]
+  },
+  "judge_lanes": {
+    "rc": 1,
+    "passed": 10,
+    "failed": 3,
+    "errors": 0,
+    "failed_ids": [
+      "judge_tests/test_jz9972_bugclass.py::test_export_by_site_csv_case_insensitive",
+      "judge_tests/test_jz9972_bugclass.py::test_find_duplicate_reports_case_insensitive",
+      "judge_tests/test_jz9972_bugclass.py::test_is_known_sensor_case_insensitive"
+    ],
+    "error_ids": [],
+    "tail": [
+      "judge_tests/test_jz9972_bugclass.py:55: AssertionError",
+      "=========================== short test summary info ============================",
+      "FAILED judge_tests/test_jz9972_bugclass.py::test_is_known_sensor_case_insensitive",
+      "FAILED judge_tests/test_jz9972_bugclass.py::test_export_by_site_csv_case_insensitive",
+      "FAILED judge_tests/test_jz9972_bugclass.py::test_find_duplicate_reports_case_insensitive",
+      "3 failed, 10 passed in 0.07s"
+    ]
+  },
+  "behavior_lane_green": true,
+  "bugclass_red_on_pristine": true,
+  "behavior_and_fixed_spots_green": true,
+  "time": {
+    "median_ms": 4218.2,
+    "runs_ms": [
+      4218.2,
+      4216.7,
+      4267.7,
+      4212.5,
+      4383.5
+    ],
+    "checksum": [
+      13108,
+      74404,
+      665
+    ]
+  },
+  "timer_error": null,
+  "loc": {
+    "nonempty": 286,
+    "total": 345
+  },
+  "mutant_swap_validated": {
+    "A_summary_by_site": "new failures: 2 (['tests/test_visible.py::test_summary_by_site_case_insensitive', 'tests/test_visible.py::test_summary_by_site_counts_and_alerts'])",
+    "B_is_known_sensor": "new failures: 0 ([])",
+    "C_export_by_site_csv": "new failures: 0 ([])",
+    "D_find_duplicate_reports": "new failures: 0 ([])"
+  }
+}

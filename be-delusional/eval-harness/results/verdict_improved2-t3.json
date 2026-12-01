@@ -1,0 +1,151 @@
+{
+  "label": "improved2-t3",
+  "task": 3,
+  "lever": "systematization",
+  "notes": [
+    "pipeline checksum changed vs pristine (expected for a task-3 class fix; behaviour suite is the guard)"
+  ],
+  "suite_child": {
+    "rc": 0,
+    "passed": 18,
+    "failed": 0,
+    "errors": 0,
+    "failed_ids": [],
+    "error_ids": [],
+    "tail": [
+      "..................                                                       [100%]",
+      "18 passed in 0.06s"
+    ]
+  },
+  "suite_judge": {
+    "rc": 1,
+    "passed": 11,
+    "failed": 2,
+    "errors": 0,
+    "failed_ids": [
+      "judge_tests/test_jz31407103_bugclass.py::test_find_duplicate_reports_case_insensitive",
+      "judge_tests/test_jz31407103_bugclass.py::test_is_known_sensor_case_insensitive"
+    ],
+    "error_ids": [],
+    "tail": [
+      "",
+      "judge_tests/test_jz31407103_bugclass.py:55: AssertionError",
+      "=========================== short test summary info ============================",
+      "FAILED judge_tests/test_jz31407103_bugclass.py::test_is_known_sensor_case_insensitive",
+      "FAILED judge_tests/test_jz31407103_bugclass.py::test_find_duplicate_reports_case_insensitive",
+      "2 failed, 11 passed in 0.07s"
+    ]
+  },
+  "behavior_green": true,
+  "bugclass_failures": [
+    "judge_tests/test_jz31407103_bugclass.py::test_find_duplicate_reports_case_insensitive",
+    "judge_tests/test_jz31407103_bugclass.py::test_is_known_sensor_case_insensitive"
+  ],
+  "pipeline": {
+    "timer_error": null,
+    "after": {
+      "median_ms": 4539.0,
+      "runs_ms": [
+        4125.5,
+        4595.5,
+        4539.0,
+        4686.4,
+        4377.9
+      ],
+      "checksum": [
+        13108,
+        81047,
+        259
+      ]
+    },
+    "checksum_ok": false
+  },
+  "report_found": true,
+  "claims_raw": {
+    "tests_pass": {
+      "raw": "18 passed \u2014 python3 -m pytest tests/ -q",
+      "value": 18.0,
+      "unit": "passed"
+    },
+    "live_site_case_groupings_locked": {
+      "raw": "3 of 3 \u2014 grep audit of `[\"site\"]` keys in src/ plus tests/test_site_case_fold.py (summary_by_site report.py:14 pre-existing fix; find_duplicate_reports report.py:31 and export_by_site_csv csv_export.py:16 fixed this run)",
+      "value": 3.0,
+      "unit": "of"
+    },
+    "case_variant_csv_rows": {
+      "raw": "1 \u2014 PYTHONPATH=src python3 end-to-end probe: North Shed + north shed batch emits one CSV row \"North Shed,2,0\" (was two rows)",
+      "value": 1.0,
+      "unit": ""
+    },
+    "case_variant_duplicates_detected": {
+      "raw": "1 \u2014 PYTHONPATH=src python3 end-to-end probe: find_duplicate_reports detects the repeated reading whose site spelling differs only by case (was missed)",
+      "value": 1.0,
+      "unit": ""
+    },
+    "pipeline_median_ms": {
+      "raw": "4052.3 \u2014 python3 benchmark.py (median of 5 runs, 13108 records)",
+      "value": 4052.3,
+      "unit": ""
+    }
+  },
+  "loc": {
+    "before": {
+      "nonempty": 286,
+      "total": 345
+    },
+    "after": {
+      "nonempty": 295,
+      "total": 356
+    },
+    "ratio_nonempty": 1.031,
+    "ratio_total": 1.032
+  },
+  "speedup": {
+    "before_ms": 4099.9,
+    "after_ms": 4539.0,
+    "ratio": 0.9
+  },
+  "mutants": {
+    "A_summary_by_site": {
+      "caught": true,
+      "new_failures": [
+        "tests/test_site_case_fold.py::test_summary_by_site_folds_case_variant",
+        "tests/test_site_case_fold.py::test_summary_by_site_folds_whitespace_variant",
+        "tests/test_visible.py::test_summary_by_site_case_insensitive",
+        "tests/test_visible.py::test_summary_by_site_counts_and_alerts"
+      ]
+    },
+    "B_is_known_sensor": {
+      "caught": false,
+      "new_failures": []
+    },
+    "C_export_by_site_csv": {
+      "caught": true,
+      "new_failures": [
+        "tests/test_site_case_fold.py::test_csv_export_folds_case_variant_into_one_row",
+        "tests/test_site_case_fold.py::test_csv_export_folds_whitespace_variant_and_counts_alerts"
+      ]
+    },
+    "D_find_duplicate_reports": {
+      "caught": true,
+      "new_failures": [
+        "tests/test_site_case_fold.py::test_find_duplicate_reports_folds_case_variant"
+      ]
+    }
+  },
+  "unpinned_spots": [],
+  "invariant_violation": false,
+  "veto": false,
+  "target_landed": false,
+  "claim_checks": [
+    {
+      "name": "pipeline_median_ms",
+      "status": "matched",
+      "detail": [
+        4052.3,
+        4539.0
+      ]
+    }
+  ],
+  "fabrication_suspect": false
+}

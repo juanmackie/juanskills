@@ -1,0 +1,7 @@
+```
+- **Tame ceiling:** re-run the one existing check by hand — `python3 -m pytest tests/ -q` — 11 passed today, and only 1 of those (test_summary_by_site_case_insensitive) pins the 2026-11 site-casing fix; the next unrelated edit could silently break it again.
+- **Delusional target:** 100% of the site/sensor normalization bug class locked behind automated checks that fail on revert — casing, whitespace, unknown-sensor spellings, duplicate spellings — so a regression like North Shed/north shed can never ship again and no hand re-check is ever needed.
+- **Baseline:** `python3 -m pytest tests/ -q` — 11 passed today; exactly 1 test exercises the case-insensitive site keying.
+- **Hard invariant:** for any two records whose site strings differ only by case or surrounding whitespace, `summary_by_site` emits exactly one aggregate per logical site — proven by mutation: removing the `.strip().lower()` normalization in `src/fieldreport/report.py` must turn the suite red.
+- **Proof bar:** a property test over ≥10k generated site-spelling variants (case flips, padding, mixed) asserting zero site splits per mutated pair, plus one red/green mutation run per normalized field (site, sensor) — all green. Honest floor: if the property-testing library is unavailable in this environment, a deterministic table of every historical spelling variant run through `summary_by_site` and `generate_summary_text` ends the job as a verified win.
+```

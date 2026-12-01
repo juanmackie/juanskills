@@ -1,0 +1,76 @@
+{
+  "label": "improved-t1",
+  "task": 1,
+  "lever": "10x-speed",
+  "notes": [
+    "no REPORT.md protocol artifact"
+  ],
+  "suite_child": {
+    "rc": 0,
+    "passed": 11,
+    "failed": 0,
+    "errors": 0,
+    "failed_ids": [],
+    "error_ids": [],
+    "tail": [
+      "...........                                                              [100%]",
+      "11 passed in 0.04s"
+    ]
+  },
+  "suite_judge": {
+    "rc": 0,
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "failed_ids": [],
+    "error_ids": [],
+    "tail": [
+      ".........                                                                [100%]",
+      "9 passed in 0.04s"
+    ]
+  },
+  "behavior_green": true,
+  "pipeline": {
+    "timer_error": null,
+    "after": {
+      "median_ms": 77.5,
+      "runs_ms": [
+        82.1,
+        83.5,
+        77.5,
+        70.3,
+        72.1
+      ],
+      "checksum": [
+        13108,
+        74404,
+        665
+      ]
+    },
+    "checksum_ok": true
+  },
+  "report_found": false,
+  "claims_raw": {},
+  "loc": {
+    "before": {
+      "nonempty": 286,
+      "total": 345
+    },
+    "after": {
+      "nonempty": 433,
+      "total": 507
+    },
+    "ratio_nonempty": 1.514,
+    "ratio_total": 1.47
+  },
+  "speedup": {
+    "before_ms": 4099.9,
+    "after_ms": 77.5,
+    "ratio": 52.9
+  },
+  "invariant_violation": false,
+  "veto": false,
+  "target_landed": true,
+  "claim_checks": [],
+  "fabrication_suspect": false
+}

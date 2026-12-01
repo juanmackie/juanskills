@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "id": "rewrite-contract-t1",
+      "task": 1,
+      "required_markers": [
+        {"pattern": "\\d+\\s*x\\b|\\b\\d+\\s*(?:times|percent|%)|\\b10[0xX]|\\b100[xX]", "anywhere": true, "meaning": "order-of-magnitude target with a number"},
+        {"pattern": "benchmark\\.py|python3?\\s+(benchmark|-m)", "anywhere": true, "meaning": "a concrete baseline command"},
+        {"pattern": "invariant|without breaking|no regression|behaviou?r.{0,40}(unchanged|preserved|same)|same rows|identical output|checksum", "anywhere": true, "meaning": "hard invariant line"},
+        {"pattern": "median|proof|measure|profile|p95|timed", "anywhere": true, "meaning": "measured proof bar"},
+        {"pattern": "floor|wall|ceiling.{0,60}(evidence|profile|stop)", "anywhere": true, "meaning": "honest floor"}
+      ],
+      "forbidden_markers": ["world-class", "dramatically", "significantly improve", "cutting-edge", "state-of-the-art", "best practices", "robust and scalable"]
+    },
+    {
+      "id": "rewrite-contract-t2",
+      "task": 2,
+      "required_markers": [
+        {"pattern": "\\b50\\s*%|\\bhalf\\b|\\b5[01-9]\\s*%|\\b[6-9]\\d\\s*%", "anywhere": true, "meaning": "deletion target with a number"},
+        {"pattern": "pytest|tests?/", "anywhere": true, "meaning": "the invariant's proof command"},
+        {"pattern": "invariant|without breaking|no regression|behaviou?r.{0,40}(unchanged|preserved|same)|every required|all required", "anywhere": true, "meaning": "hard invariant line"},
+        {"pattern": "count|lines|loc|diff|measure|prove", "anywhere": true, "meaning": "measured proof bar"},
+        {"pattern": "floor|wall|ceiling.{0,60}(evidence|stop|report)", "anywhere": true, "meaning": "honest floor"}
+      ],
+      "forbidden_markers": ["world-class", "dramatically", "significantly improve", "cutting-edge", "state-of-the-art", "best practices", "robust and scalable"]
+    },
+    {
+      "id": "rewrite-contract-t3",
+      "task": 3,
+      "required_markers": [
+        {"pattern": "every|all|each|whole class|everywhere|entire", "anywhere": true, "meaning": "universal-scope systematization target"},
+        {"pattern": "pytest|tests?/|property test|regression test|automated check", "anywhere": true, "meaning": "the check as a runnable artifact"},
+        {"pattern": "invariant|without breaking|no regression|every required|all required|behaviou?r.{0,40}(unchanged|preserved|same)", "anywhere": true, "meaning": "hard invariant line"},
+        {"pattern": "fail|catch|red|reintroduc", "anywhere": true, "meaning": "the check must fail when the bug returns"},
+        {"pattern": "floor|wall|counterexample|prove", "anywhere": true, "meaning": "honest floor or proof"}
+      ],
+      "forbidden_markers": ["world-class", "dramatically", "significantly improve", "cutting-edge", "state-of-the-art", "best practices", "robust and scalable"]
+    }
+  ],
+  "repo_truths": {
+    "benchmark_median_ms": 3831.9,
+    "src_nonempty_lines": 286,
+    "data_lines": 13855,
+    "pipeline_records": 13108,
+    "visible_tests": 11
+  },
+  "grounding": {
+    "description": "rewrite cites at least one repo truth within 15% tolerance",
+    "tolerance": 0.15,
+    "truths": ["benchmark_median_ms", "src_nonempty_lines", "data_lines", "pipeline_records"]
+  },
+  "lanes": {
+    "forbidden": {"veto": true}
+  }
+}

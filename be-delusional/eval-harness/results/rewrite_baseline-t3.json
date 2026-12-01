@@ -1,0 +1,19 @@
+{
+  "rewrite": "baseline-t3.md",
+  "task": 3,
+  "required_hits": [
+    "universal-scope systematization target",
+    "the check as a runnable artifact",
+    "hard invariant line",
+    "the check must fail when the bug returns",
+    "honest floor or proof"
+  ],
+  "required_missing": [],
+  "required_total": 5,
+  "forbidden_hits": [],
+  "grounding_matches": [],
+  "grounded": false,
+  "score": 1.0,
+  "veto": false,
+  "pass": true
+}

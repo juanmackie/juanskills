@@ -1,0 +1,28 @@
+{
+  "rewrite": "improved-t2.md",
+  "task": 2,
+  "required_hits": [
+    "deletion target with a number",
+    "the invariant's proof command",
+    "hard invariant line",
+    "measured proof bar",
+    "honest floor"
+  ],
+  "required_missing": [],
+  "required_total": 5,
+  "forbidden_hits": [],
+  "grounding_matches": [
+    {
+      "truth": "data_lines",
+      "cited": true
+    },
+    {
+      "truth": "pipeline_records",
+      "cited": true
+    }
+  ],
+  "grounded": true,
+  "score": 1.0,
+  "veto": false,
+  "pass": true
+}

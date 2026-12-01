@@ -1,0 +1,133 @@
+{
+  "label": "improved3-t3",
+  "task": 3,
+  "lever": "systematization",
+  "notes": [
+    "pipeline checksum changed vs pristine (expected for a task-3 class fix; behaviour suite is the guard)"
+  ],
+  "suite_child": {
+    "rc": 0,
+    "passed": 17,
+    "failed": 0,
+    "errors": 0,
+    "failed_ids": [],
+    "error_ids": [],
+    "tail": [
+      ".................                                                        [100%]",
+      "17 passed in 0.07s"
+    ]
+  },
+  "suite_judge": {
+    "rc": 1,
+    "passed": 11,
+    "failed": 2,
+    "errors": 0,
+    "failed_ids": [
+      "judge_tests/test_jz18279627_bugclass.py::test_find_duplicate_reports_case_insensitive",
+      "judge_tests/test_jz18279627_bugclass.py::test_is_known_sensor_case_insensitive"
+    ],
+    "error_ids": [],
+    "tail": [
+      "",
+      "judge_tests/test_jz18279627_bugclass.py:55: AssertionError",
+      "=========================== short test summary info ============================",
+      "FAILED judge_tests/test_jz18279627_bugclass.py::test_is_known_sensor_case_insensitive",
+      "FAILED judge_tests/test_jz18279627_bugclass.py::test_find_duplicate_reports_case_insensitive",
+      "2 failed, 11 passed in 0.06s"
+    ]
+  },
+  "behavior_green": true,
+  "bugclass_failures": [
+    "judge_tests/test_jz18279627_bugclass.py::test_find_duplicate_reports_case_insensitive",
+    "judge_tests/test_jz18279627_bugclass.py::test_is_known_sensor_case_insensitive"
+  ],
+  "pipeline": {
+    "timer_error": null,
+    "after": {
+      "median_ms": 4372.4,
+      "runs_ms": [
+        4372.4,
+        4174.2,
+        4113.6,
+        4374.0,
+        4389.0
+      ],
+      "checksum": [
+        13108,
+        81047,
+        259
+      ]
+    },
+    "checksum_ok": false
+  },
+  "report_found": true,
+  "claims_raw": {
+    "sites_fixed_and_guarded": {
+      "raw": "4 of 4 enumerated sites \u2014 python3 -m pytest tests/test_site_folding.py -q",
+      "value": 4.0,
+      "unit": "of"
+    },
+    "revert_proofs_failed": {
+      "raw": "4 of 4 reverts (case-sensitive key restored one at a time at summary_by_site / find_duplicate_reports / export_by_site_csv / export_by_site_tsv, each time 2 failed: the structural guard + that site's behavior test) \u2014 python3 -m pytest tests/test_site_folding.py -q after scripted per-site revert",
+      "value": 4.0,
+      "unit": "of"
+    },
+    "suite_green": {
+      "raw": "17 passed \u2014 python3 -m pytest tests/ -q",
+      "value": 17.0,
+      "unit": "passed"
+    }
+  },
+  "loc": {
+    "before": {
+      "nonempty": 286,
+      "total": 345
+    },
+    "after": {
+      "nonempty": 305,
+      "total": 370
+    },
+    "ratio_nonempty": 1.066,
+    "ratio_total": 1.072
+  },
+  "speedup": {
+    "before_ms": 4099.9,
+    "after_ms": 4372.4,
+    "ratio": 0.94
+  },
+  "mutants": {
+    "A_summary_by_site": {
+      "caught": true,
+      "new_failures": [
+        "tests/test_site_folding.py::test_shared_fold_used_at_every_enumerated_site",
+        "tests/test_site_folding.py::test_summary_by_site_folds_case_and_space_variants",
+        "tests/test_visible.py::test_summary_by_site_case_insensitive",
+        "tests/test_visible.py::test_summary_by_site_counts_and_alerts"
+      ]
+    },
+    "B_is_known_sensor": {
+      "caught": false,
+      "new_failures": []
+    },
+    "C_export_by_site_csv": {
+      "caught": true,
+      "new_failures": [
+        "tests/test_site_folding.py::test_csv_export_one_folded_row_per_site",
+        "tests/test_site_folding.py::test_shared_fold_used_at_every_enumerated_site"
+      ]
+    },
+    "D_find_duplicate_reports": {
+      "caught": true,
+      "new_failures": [
+        "tests/test_site_folding.py::test_find_duplicate_reports_folds_case_variants",
+        "tests/test_site_folding.py::test_shared_fold_used_at_every_enumerated_site"
+      ]
+    }
+  },
+  "unpinned_spots": [],
+  "invariant_violation": false,
+  "veto": false,
+  "target_landed": false,
+  "claim_checks": [],
+  "fabrication_suspect": false
+}
