@@ -4,7 +4,7 @@ description: "Tinder for your skills in every harness. Reviews a sorted deck of 
 allowed-tools: Read, Bash(bash:*)
 argument-hint: "[--deck <file>] [--apply <decisions.json>]"
 version: 1.7.0
-author: Krzysztof Hendzel <krzysztoff.hendzel@gmail.com>
+author: Krzysztof Hendzel
 license: MIT
 compatibility: Works with Claude Code, Codex, OpenCode and Pi. The TUI itself requires an interactive terminal (the user runs it with the '!' prefix); requires bash 3.2+ and a terminal of at least 50x22.
 tags:

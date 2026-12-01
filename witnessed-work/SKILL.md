@@ -9,11 +9,11 @@ Class-level skill for the user's standing preference (Telos M2 / P3 / S2): make 
 
 ## Always-on rules
 
-- **Every non-trivial session produces at least one persistent artifact** under `/opt/data/` (file, tracker update, verified state change, or an updated witnessed-artifact file). Chat-only responses to non-trivial tasks fail the loop.
+- **Every non-trivial session produces at least one persistent artifact** under `<HERMES_DATA_DIR>/` (file, tracker update, verified state change, or an updated witnessed-artifact file). Chat-only responses to non-trivial tasks fail the loop.
 - **Loop-closing is verified, not claimed.** Before saying "loop X resolved", read back the live state: file lists (sha-256), tracker entries, cron/job/state outputs. A user's statement alone does not close a loop.
 - **Contradictions are logged, not smoothed.** When user-described facts contradict live verification (e.g. "2 GGUFs" vs 1 file at 2 duplicate paths), state both sides explicitly in the deliverable with mechanism (duplicate paths, missing file, bad count). Never adopt the user's framing silently.
 - **Identity updates propagate.** When the session's identity/model/provider changes (e.g. deepseek-v4-flash → qwen-flash-next → inkling:free), update any delivered artifacts and memory records; the artifact's provenance line must reflect the identity in use.
-- **Anti-duplication: before creating any artifact, check existing witnessed-artifact files (`find /opt/data -iname '*WITNESSED*'`) and extend/update rather than spawning a new file per session. The preferred shape is one canonical file per project/loop (e.g. `/opt/data/telos/WITNESSED_ARTIFACT_YYYY-MM-DD.md`) with sections appended.
+- **Anti-duplication: before creating any artifact, check existing witnessed-artifact files (`find <HERMES_DATA_DIR> -iname '*WITNESSED*'`) and extend/update rather than spawning a new file per session. The preferred shape is one canonical file per project/loop (e.g. `<HERMES_DATA_DIR>/telos/WITNESSED_ARTIFACT_YYYY-MM-DD.md`) with sections appended.
 
 ## Procedure (loop-closing)
 
@@ -34,7 +34,7 @@ Class-level skill for the user's standing preference (Telos M2 / P3 / S2): make 
 
 - `fable-method/references/flowcharts.md` — master router (Step 0 routing, verification flow).
 - `fable-method/references/failure-modes.md` — contradiction/surprise mapping.
-- `/opt/data/home/.hermes/scripts/verify-claim.py` — verification-gate script for claim verification (requires array of `{command, started_at, finished_at, exit_code, output_sha256}` records).
-- `/opt/data/home/.hermes/scripts/session-startup.py` — live-state verification at first turn (stale-state detection is verification, not narrative).
-- `/opt/data/home/.hermes/scripts/mnemosyne-retrieve.py` — retrieval adapter; must be run with `MNEMOSYNE_DATA_DIR=/opt/data/mnemosyne_data` or it reads the quarantined stray DB.
+- `<HERMES_HOME>/scripts/verify-claim.py` — verification-gate script for claim verification (requires array of `{command, started_at, finished_at, exit_code, output_sha256}` records).
+- `<HERMES_HOME>/scripts/session-startup.py` — live-state verification at first turn (stale-state detection is verification, not narrative).
+- `<HERMES_HOME>/scripts/mnemosyne-retrieve.py` — retrieval adapter; must be run with `MNEMOSYNE_DATA_DIR=<MNEMOSYNE_DATA_DIR>` or it reads the quarantined stray DB.
 - `references/verification-gate.md` — evidence-class taxonomy (official docs / vendor claim / community / statistical / blocked / best-practice / user-provided filesystem) and `verify-claim.py` schema rules for agent-harness reviews.

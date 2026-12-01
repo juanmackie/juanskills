@@ -35,7 +35,7 @@ JSON file (e.g., `eval-harness/cases.json`) with an array of cases:
       "required_markers": ["mnemosyne_recall", "mnemosyne_invalidate", "KILL THE STALE FACT ON UPDATE"],
       "forbidden_markers": ["left the old fact active"],
       "required_sequence": ["recall", "invalidate", "remember"],
-      "target_files": ["/opt/data/SOUL.md"]
+      "target_files": ["<HERMES_DATA_DIR>/SOUL.md"]
     }
   ],
   "lanes": {
@@ -83,7 +83,7 @@ Run the scorer against the current live files before any change. This is the bas
 
 **Self-matching forbidden markers.** If a required-marker phrase appears in a forbidden-marker (or vice versa), or if the rule text in SOUL.md contains the forbidden phrase, the case will false-positive. Fix: choose forbidden substrings that never appear in the rule text itself. Test: grep the target file for the forbidden marker before declaring the case valid.
 
-**.usage.json vs physical dir drift.** `skills/.usage.json` can have stale `active` entries for skills whose physical `SKILL.md` was deleted or never existed. Before computing `active_count` for a numeric check, reconcile: walk `/opt/data/skills/*/SKILL.md`, mark any `.usage.json` entry without a physical dir as `orphaned`. Only count truly active entries.
+**.usage.json vs physical dir drift.** `skills/.usage.json` can have stale `active` entries for skills whose physical `SKILL.md` was deleted or never existed. Before computing `active_count` for a numeric check, reconcile: walk `<HERMES_DATA_DIR>/skills/*/SKILL.md`, mark any `.usage.json` entry without a physical dir as `orphaned`. Only count truly active entries.
 
 **Numeric check value resolution.** The scorer reads `.usage.json` and counts entries with `state == "active"`. If the file is not a flat dict but has nested category structure, the counting logic must match the actual file shape.
 

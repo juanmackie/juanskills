@@ -4,7 +4,7 @@ description: "Heuristic security scan of installed skills — prompt-injection p
 allowed-tools: Read, Bash(bash:*)
 argument-hint: "[--path <dir>] [--json]"
 version: 1.6.0
-author: Krzysztof Hendzel <krzysztoff.hendzel@gmail.com>
+author: Krzysztof Hendzel
 license: MIT
 compatibility: Works with Claude Code, Codex, OpenCode and Pi. Requires bash 3.2+ (macOS default works). Reads local skill files only; no network access.
 tags:

@@ -4,7 +4,7 @@ description: "Automatically fix skill problems (safe preview first). Also use wi
 allowed-tools: Read, Bash(bash:*)
 argument-hint: "[--apply] [--prune]"
 version: 1.5.1
-author: Krzysztof Hendzel <krzysztoff.hendzel@gmail.com>
+author: Krzysztof Hendzel
 license: MIT
 compatibility: Works with Claude Code, Codex, OpenCode and Pi. Requires bash 3.2+ (macOS default works). Modifies only writable user/project skill files, never plugin, source or package-managed content.
 tags:

@@ -9,7 +9,7 @@ A reusable loop that turns intent into *verified* outcomes. Use it for any non-t
 
 ## When to load
 - "Help me move toward <goal>" / "make progress on <X>"
-- Executing a plan with multiple steps (e.g. `/opt/data/plans/*`)
+- Executing a plan with multiple steps (e.g. `<HERMES_DATA_DIR>/plans/*`)
 - Any task where "done" must mean *proven* done, not *asserted* done
 
 ## The loop (work top to bottom; do not skip VERIFY)

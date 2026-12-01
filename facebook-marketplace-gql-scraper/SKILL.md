@@ -52,7 +52,7 @@ page before it becomes a recommendation or alert.
 ## Disposable setup
 
 ```bash
-SCRATCH=/opt/data/cache/scratch/fb-marketplace-$$
+SCRATCH=<SCRATCH_DIR>/fb-marketplace-$$
 mkdir -p "$SCRATCH"; cd "$SCRATCH"
 git clone --depth 1 https://github.com/XD-MHLOO/facebook-gql-scraper.git repo
 uv venv --python 3.10 venv

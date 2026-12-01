@@ -4,7 +4,7 @@ description: "Full health check of all your skills in one report. Use when the u
 allowed-tools: Read, Bash(bash:*)
 argument-hint: "[--brief]"
 version: 1.7.0
-author: Krzysztof Hendzel <krzysztoff.hendzel@gmail.com>
+author: Krzysztof Hendzel
 license: MIT
 compatibility: Works with Claude Code, Codex, OpenCode and Pi. Requires bash 3.2+ (macOS default works). Reads local harness data only (skills, agents, installed plugin/package metadata).
 tags:

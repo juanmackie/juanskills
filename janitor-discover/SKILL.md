@@ -4,7 +4,7 @@ description: "Find new skills on GitHub or check a specific skill before install
 allowed-tools: Read, Bash(bash:*)
 argument-hint: "<query-or-url> [--limit N] [--compare <skill>] [--json]"
 version: 1.6.0
-author: Krzysztof Hendzel <krzysztoff.hendzel@gmail.com>
+author: Krzysztof Hendzel
 license: MIT
 compatibility: Works with Claude Code, Codex, OpenCode and Pi. Requires bash 3.2+, curl, and network access to the GitHub API (anonymous works; GITHUB_TOKEN raises rate limits).
 tags:
