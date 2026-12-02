@@ -13,6 +13,7 @@ tags:
   - tui
   - cleanup
   - context-window
+OG SOURCE: https://github.com/khendzel/skills-janitor/blob/main/skills/janitor-swipe/SKILL.md
 ---
 
 # Janitor Swipe — interactive skill triage
