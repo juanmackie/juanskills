@@ -8,6 +8,7 @@ tags:
 related_skills:
   - fable-method
   - fable-judge
+OG Source: https://github.com/Sahir619/fable-method/blob/main/skills/fable-loop/SKILL.md
 ---
 
 # The Fable Loop
