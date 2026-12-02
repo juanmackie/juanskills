@@ -13,6 +13,7 @@ tags:
   - prompt-injection
   - audit
   - maintenance
+OG SOURCE: https://github.com/khendzel/skills-janitor/blob/main/skills/janitor-security/SKILL.md
 ---
 
 # Security Scan
