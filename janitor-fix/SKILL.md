@@ -13,8 +13,8 @@ tags:
   - cleanup
   - symlinks
   - maintenance
-OG SOURCE: https://github.com/khendzel/skills-janitor/blob/main/skills/janitor-fix/SKILL.md
 ---
+OG SOURCE: https://github.com/khendzel/skills-janitor/blob/main/skills/janitor-fix/SKILL.md
 
 # Auto-Fix
 

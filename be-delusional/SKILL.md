@@ -10,8 +10,8 @@ description: >
   "be delusional", "10x this", "100x this", "delete half of it", "sweep every
   past bug", "push this way harder". NOT FOR: unrelated scope creep, or tasks
   where a minimal conservative patch is mandated.
-OG Source: https://github.com/DannyMac180/skills/tree/main/move-37
 ---
+OG Source: https://github.com/DannyMac180/skills/tree/main/move-37
 
 # Be delusional
 

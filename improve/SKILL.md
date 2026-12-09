@@ -5,8 +5,8 @@ license: MIT
 metadata:
   author: shadcn
   version: "1.0.0"
-OG SOURCE: https://github.com/shadcn/improve/blob/main/skills/improve/SKILL.md
 ---
+OG SOURCE: https://github.com/shadcn/improve/blob/main/skills/improve/SKILL.md
 
 # Improve
 

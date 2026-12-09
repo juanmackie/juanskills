@@ -6,8 +6,8 @@ compatibility: Requires git. The project must be a git repository. Requires term
 metadata:
   author: luiscantero
   inspired-by: https://github.com/karpathy/autoresearch
-OG Source: https://github.com/DannyMac180/skills/tree/main/move-37](https://github.com/github/awesome-copilot/blob/main/skills/autoresearch/SKILL.md
 ---
+OG Source: https://github.com/DannyMac180/skills/tree/main/move-37](https://github.com/github/awesome-copilot/blob/main/skills/autoresearch/SKILL.md
 
 # Autoresearch: Autonomous Iterative Experimentation
 
