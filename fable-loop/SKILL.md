@@ -11,6 +11,8 @@ related_skills:
 OG Source: https://github.com/Sahir619/fable-method/blob/main/skills/fable-loop/SKILL.md
 ---
 
+OG Source: https://github.com/Sahir619/fable-method/blob/main/skills/fable-loop/SKILL.md
+
 # The Fable Loop
 
 This skill orchestrates the fable-method: read its SKILL.md first; its rules govern every stage. It is installed alongside this skill (in this plugin's `skills/fable-method/` directory, or `~/.claude/skills/fable-method/` for manual installs). The method says WHAT to check; this loop says WHO does the work: what runs in the main thread, what fans out to subagents, and what gets attacked before delivery.
