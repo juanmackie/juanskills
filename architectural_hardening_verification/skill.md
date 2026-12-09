@@ -1,3 +1,17 @@
+---
+name: architectural-hardening-verification
+description: >-
+  Systematically reduce architectural entropy: lift duplicated logic into shared
+  primitives, make implicit state machines explicit and strongly typed, push I/O to
+  the edges (functional core / imperative shell), fix concurrency and lifecycle races,
+  and harden critical flows with machine-checked invariants (TLA+, Lean 4,
+  property/chaos tests, CI ratchets) - then delete dead weight and speed up tests and
+  CI without breaking product behaviour or external contracts. Use for "harden the
+  architecture", "cut entropy", "de-duplicate primitives", "make illegal states
+  unrepresentable", "add invariants", or any large refactor that must stay
+  behaviour-preserving. Not for greenfield design or single-file cleanup.
+---
+
 # Architectural Hardening, DRY Primitives & Formal Verification Prompt
 
 You are taking ownership of systematically reducing architectural entropy in this codebase: lifting duplicated logic into clean shared primitives, making implicit state machines explicit and strongly typed, pushing I/O to the edges (functional core / imperative shell), fixing concurrency and lifecycle races, hardening critical flows with machine-checked invariants (TLA+, Lean 4, property/chaos tests, and CI ratchets), deleting dead weight, and speeding up tests and CI — without breaking working product behavior or external contracts.

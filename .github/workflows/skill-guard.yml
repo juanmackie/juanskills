@@ -1,0 +1,74 @@
+name: skill guard
+
+# Gates every change to this repo — including the ones made from the GitHub web UI,
+# which bypass any local pre-push check. The repo is a sanitised public mirror of a
+# private harness, so the failure that matters most is host detail leaking in.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    # Sundays 21:20 UTC = Monday 07:20 AEST — catches entropy added by web-UI edits
+    - cron: "20 21 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate:
+    name: validate skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check skill files
+        id: check
+        run: |
+          set +e
+          # errors fail the build; warnings (upstream debt, dir/name mismatches) are
+          # surfaced in the summary but do not block
+          python3 scripts/check_skills.py 2>&1 | tee /tmp/report.txt
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### skill guard"
+            echo '```'
+            tail -60 /tmp/report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail when errors were found
+        if: steps.check.outputs.rc != '0'
+        run: |
+          echo "skill guard found problems (see summary above)"
+          exit 1
+
+  file-issue:
+    name: file issue on failure
+    needs: validate
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          title="skill guard: repo check failing"
+          body=$(printf 'Commit %s failed `scripts/check_skills.py`.\n\nRun: %s\n\nFix the findings, or run the checker locally:\n\n```\npython3 scripts/check_skills.py\n```\n' "$SHA" "$RUN_URL")
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
