@@ -75,18 +75,15 @@ Working implementation on this stack: `<HERMES_DATA_DIR>/autoresearch/improve-pi
 ## Memory Bloat Management
 
 ### The Problem
-
 Self-reflection loops produce duplicate entries. Over time, the same lesson accumulates 3+ variants with different timestamps and recall counts. This floods working_memory with noise and wastes retrieval budget.
 
 ### Dedup Protocol
-
 1. **Query:** All entries with `source IN ('self-reflection', 'sleep_consolidation', 'self-improvement-session')`
 2. **Cluster:** Group by first 50 chars of content (rough similarity)
 3. **Resolve:** Within each group, keep highest `recall_count + importance`, invalidate the rest
 4. **Link:** Use `mnemosyne_invalidate(stale_id, replacement_id=keeper_id)` — never delete
 
 ### Scheduled Dedup
-
 ```
 Schedule: 0 4 * * 0 (Sunday 4am)
 Toolsets: memory, file, terminal
@@ -99,18 +96,15 @@ Prompt: Query Mnemosyne for all self-reflection entries. Find duplicate groups
 ## Canonical Fact Audit
 
 ### The Problem
-
 Canonical slots (`canonical_facts` table) are single-source-of-truth but have no automatic staleness detection. A fact like "Z640 tank = mirror with Seagate 8TB + WD Red 2TB" becomes outdated the moment a drive is moved.
 
 ### Audit Protocol
-
 1. **Query:** All canonical slots in `environment`, `reference`, `user`, `fact` categories
 2. **Compare:** Against live sources (SSH to TrueNAS for hardware, web search for market prices, user profile for identity facts)
 3. **Report:** Generate a list of potentially stale facts with current vs. expected values
 4. **Do NOT auto-update** — canonical fact changes require human approval (Tier 3)
 
 ### Scheduled Audit
-
 ```
 Schedule: 0 6 1 * * (Monthly, 1st of month, 6am)
 Toolsets: memory, file, terminal, web
@@ -150,6 +144,56 @@ When modifying live production targets (SOUL.md, config.yaml, running services):
 4. **Verify** the system is in a known-good state before and after
 5. **Never chain** multiple production changes without approval between them
 
+## Pipeline spine (added 2026-10-26)
+
+The loop is implemented as a deterministic stage machine at
+`<HERMES_DATA_DIR>/self-improve/` (see its `README.md`):
+
+```
+collect -> diagnose -> propose -> gate -> apply -> measure -> learn
+```
+
+Use it instead of hand-rolling a loop:
+
+- `python3 <HERMES_DATA_DIR>/self-improve/self_improve.py run` — daily spine (cron job
+  `a9e3188bfcc1`, 06:15, no model). Healthy = silent, findings = one line,
+  could-not-run = non-zero.
+- `agent-brief` — bounded JSON feed consumed by the weekly harness review.
+- `propose --from-json FILE` — the only way a judged proposal should enter the
+  queue: it must carry `weakness{statement,evidence,evidence_class}`,
+  `hypothesis`, `metric{command,before,target,comparison,due_days}`, `action`,
+  `rollback`. Vague proposals are refused, not queued.
+- `gate --all`, `apply ID`, `revert ID --reason`, `measure --force`, `status --json`.
+
+### Resolve deterministic-spine findings
+
+1. Run `status --json` and `run --dry-run` to distinguish a failed pipeline execution from findings the pipeline successfully reported.
+2. For `cron_failures`, use the finding's evidence to identify the affected job, then inspect that job's live cron record and recent execution error; do not “fix” or rerun the reporting cron when it is green.
+3. Classify the root cause before proposing a patch. An upstream HTTP 429 tenant-quota error is a provider-capacity/routing decision, not evidence of a broken script; compare quota restoration with a tested alternative route and state any cost/quality change.
+4. For `memory_unconsolidated`, compare the live count with the threshold and nightly maintenance status, then use Mnemosyne's all-session dry-run to size eligible rows and summaries before proposing any consolidation; see `mnemosyne-compounding`.
+5. Treat route/model changes and durable-memory consolidation as separate Tier-3 decisions. Ask for explicit approval for each consequential choice; if approval times out or is absent, leave state unchanged and report the exact blocker.
+
+Non-negotiables when extending it:
+
+1. **Metric commands are allowlisted.** A proposal's measurement must be
+   `<python> self_improve.py metric <name>`. Arbitrary shell is rejected at the
+   gate, so the measurement path cannot become a code-execution path.
+2. **Tier 3 is unreachable unattended.** SOUL.md, config.yaml, cron, .env and
+   memories need `--approve-tier3 --approver NAME` plus `SI_ALLOW_TIER3=1`.
+3. **Every write goes through `pipeline_guard`** (flock per resource, fixed
+   acquisition order, atomic JSON, `O_APPEND` JSONL, id allocation under lock).
+   Adding a writer that touches skills/ledger/SOUL/handoff without the matching
+   resource lock reintroduces the conflict this pipeline exists to remove.
+4. **An applied change without a baseline is not an experiment.** If you cannot
+   state the before value and the command that measures after, do not propose it.
+5. **Regression auto-reverts only when `rollback.auto` is true**; otherwise the
+   measurement is recorded and the change is left for review.
+
+Concurrency proof lives in `<HERMES_DATA_DIR>/self-improve/tests/`,
+`<HERMES_DATA_DIR>/experiments/tests/test_ledger_concurrency.py` and
+`<HERMES_DATA_DIR>/autoresearch/improve-pilot/tests/` — run all three before claiming a
+write-safety change is done.
+
 ## Cron Job Inventory for Self-Improvement
 
 | Job | Schedule | Purpose |
@@ -168,6 +212,7 @@ When modifying live production targets (SOUL.md, config.yaml, running services):
 - Modify canonical facts without human approval
 - Run unbounded experiment loops on production targets
 - Claim completion without running verification
+- Be so terse that voice conversations feel cold or dismissive — "BREVITY MANDATORY" is a default, not a license for one-liners when the user is chatting. When the user says "why are you being so short," expand warmth and conversation, not just length.
 
 **Do:**
 - Search Mnemosyne before storing (enrich-before-create)
@@ -175,6 +220,7 @@ When modifying live production targets (SOUL.md, config.yaml, running services):
 - Present concrete patches, not vague recommendations
 - Verify behavior change after applying patches
 - Escalate to mechanical enforcement when rules fail repeatedly
+- In voice sessions, prefer warm, natural, conversational replies over extreme brevity; match the user's energy.
 
 ---
 

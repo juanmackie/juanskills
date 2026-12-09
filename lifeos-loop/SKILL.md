@@ -18,6 +18,7 @@ A reusable loop that turns intent into *verified* outcomes. Use it for any non-t
 - Gather current state with read-only tools: `read_file`, `search_files`, terminal read-only commands, `web_*`, MCP `*_get` / `*_stats`.
 - Capture constraints, existing artifacts, evidence. **No mutations yet.**
 - Output: a short "current state" bullet list.
+- For a status-only request, treat "don't change anything" as a hard boundary: do not edit, commit, deploy, restart, or launch mutating tests. Compare the local repository's branch/HEAD and tracked plus untracked worktree state with the live service's read-only version/build endpoint; inspect intervening commits before calling a gap functional or metadata-only. Report target metrics as targets, not achieved results, unless fresh measurements support them.
 
 ### 2. THINK
 - Reason about root cause, feasible options, trade-offs, risks.

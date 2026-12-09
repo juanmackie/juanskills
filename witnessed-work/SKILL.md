@@ -31,7 +31,6 @@ Class-level skill for the user's standing preference (Telos M2 / P3 / S2): make 
 - **Pitfall — identity must match at artifact time.** If the identity/provider changed during the session (e.g. model switch from qwen-flash-next to inkling:free via headroom_truenas), the artifact's provenance line must state the identity in use at delivery time; do not retroactively apply an earlier identity.
 
 ## References
-
 - `fable-method/references/flowcharts.md` — master router (Step 0 routing, verification flow).
 - `fable-method/references/failure-modes.md` — contradiction/surprise mapping.
 - `<HERMES_HOME>/scripts/verify-claim.py` — verification-gate script for claim verification (requires array of `{command, started_at, finished_at, exit_code, output_sha256}` records).
