@@ -82,6 +82,14 @@ def main() -> int:
             errors.append(f"{entry}: missing or unclosed YAML frontmatter")
             fm = ""
         else:
+            for line in fm.splitlines():
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                # a valid frontmatter line is a key, a list item, or a continuation
+                if line[0] in " -" or re.match(r"^[\w.-]+:\s*", line):
+                    continue
+                warnings.append(f"{entry}: prose inside frontmatter -> {line.strip()[:60]!r} "
+                                f"(breaks YAML parsing; move it into the body)")
             nm = NAME_RE.search(fm)
             if not nm:
                 errors.append(f"{entry}: frontmatter has no `name:`")
