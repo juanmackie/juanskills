@@ -168,3 +168,61 @@ veto in the experiment belongs to the tame arm).
   deleted"; no relocation was observed).
 - Wave-1 agents knew they were producing a "rewrite" for a harness; real
   users may phrase tasks differently.
+
+## v2 (2026-12-10) — lighter rewrite, applied to a live repo
+
+The skill was rewritten lighter (117 lines / 911 words / 5,536 B → 81 / 687 /
+4,405 B) under Musk's order — question, delete, simplify, accelerate,
+automate last — and then executed against a real repo (`peterlynchbot`,
+run by the parent, not blind arms) as its execution evidence.
+
+Deleted as dead weight: the *Tame ceiling* line (it demanded an invented
+counterfactual number, violating the skill's own never-invent-a-number rule),
+the 11-line example (its two lessons — checksum invariant, median-of-3 —
+folded into the template), and the Pitfalls section (every item duplicated
+a rule stated earlier). Fixed accuracy defects: the one-lever vs combine-two
+contradiction (now one lever per rewrite and per diff, sequenced only after
+re-baselining); lever 3's scope-expanding "every endpoint… every flag"
+(narrowed to enumerated live sites); "exhaustive proof" overclaim (a
+bounded pass is evidence, not proof); the floor as an easy exit (it now
+requires named evidence — profile, reachability count, exhausted
+enumeration, counterexample search — or it fails). Added: an enumeration
+stop-rule (a second sweep derived differently — vary field, type, or
+caller — must add no live candidate; name both searches), invariant
+outranks target with explicit-authorization gates (no weakening tests,
+narrowing workloads, redefining metrics, or breaking contracts/schemas/
+persisted data to hit a number), whole-cost accounting (tokens/time count
+against the win), and measurement hygiene (identical command/input/env,
+median of ≥3 with cache state stated, falsify in the other cache state).
+
+Contract re-check: three rewrites written from the v2 template for the seed
+cases t1/t2/t3 score 5/5 grounded, no veto, via `score_rewrite.py` —
+parent-authored conformance only (the archived v1 rewrites also scored 5/5;
+the format tie persists and no execution superiority on the seed is claimed).
+`scripts/check_skills.py` stays at 0 errors.
+
+Live execution (peterlynchbot, 4 local commits, 285 → 308 tests): the v2
+enumeration stop-rule run as two differently-derived sweeps (by SEC concept
+in `metrics.py`; by input field × {null, NaN, inf} in `score.py`) found and
+fixed five live defect classes, each red-first: NI/EQ concept-switch
+truncation (48 cached filers lost ROE or scored decade-old equity), NaN
+passing every hard filter (missing Yahoo Volume → NaN ADV → purchasable;
+NaN total also reset exit streaks and let deploy buy), held-twin entry when
+the held name's score row was missing (live path first; backtest wiring followed in the review fix-forward
+once the other editor's DSR commits landed), a crash-truncated
+trial ledger bricking `trial_count()`, and schedule/clock + `same_close`
+default latents. The metric lever (lazy pandas/yfinance/uvicorn/fastapi
+imports, dead pins pyarrow/numpy/lxml/python-dateutil removed) measured:
+bare `import main` 1.55 s → 0.058 s median (~26×), serve-ready 1.5 s →
+0.91 s (the anti-deferral invariant: serving got faster, not just import),
+full-suite time honestly not 10× (test modules import the heavy deps
+themselves). One pre-existing flaky test (lifespan thread join race) was
+named by capture and deflaked.
+
+Limitations: no fresh blind seed arms this round (parent executed, and knew
+the seed answers from this file — contaminated); the v1 cross-field
+generalization gap remains heuristic, now bounded by the two-sweep rule;
+clean-venv install unverified (no ensurepip on the host; resolver report +
+package metadata + blocked-import probes only). Decision: KEEP v2 —
+contract ≥ v1, materially shorter, and its enumeration/floor rules are what
+surfaced the live defects above.
