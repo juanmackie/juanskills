@@ -1,117 +1,82 @@
 ---
 name: be-delusional
 description: >
-  Push a task or prompt an order of magnitude before starting: 10x–100x on a
-  measured metric, delete half the code, turn every past bug into an
-  automated check, or prove the invariants — always paired with a hard
-  invariant and a measured proof bar. Rewrites the tame prompt into a
-  grounded, falsifiable one; when handed the work, executes it with a
-  before/after measurement and an honest floor. USE WHEN: /be-delusional,
-  "be delusional", "10x this", "100x this", "delete half of it", "sweep every
-  past bug", "push this way harder". NOT FOR: unrelated scope creep, or tasks
-  where a minimal conservative patch is mandated.
+  Escalate a task or prompt an order of magnitude — 10x–100x on a measured
+  metric, delete half, sweep a bug class, prove invariants — locked to a hard
+  invariant, guards, measured proof bar, honest floor. USE WHEN: /be-delusional,
+  "be delusional", "10x this", "100x this", "delete half of it", "push this way
+  harder". NOT FOR: mandated minimal patches, unrelated scope creep.
+metadata:
+  source: "https://github.com/juanmackie/juanskills/blob/master/be-delusional/SKILL.md (OG: DannyMac180/skills move-37)"
 ---
-OG Source: https://github.com/DannyMac180/skills/tree/main/move-37
 
 # Be delusional
 
-Lauren Tan: "your prompts should feel a little delusional." Incremental prompts
-get incremental work: "make this a bit faster" invites a tweak; "make this
-100x faster" forces profiling, redesign, and deleting whole layers. The target
-only pays when it is locked to a hard invariant and a measured proof bar —
-without them it is vandalism, with them it is a forcing function.
+"Make this a bit faster" invites a tweak; "100x faster" forces profiling, redesign, deletion — a forcing
+function only when locked to a hard invariant and measured proof, else vandalism. `be-ambitious` picks *why
+higher*; this pins *how much, proven how*.
 
-## Input
+## Input — mandate first
 
-The task is whatever follows `/be-delusional`; else the user's most recent
-request; else ask for it in one line and stop. Decide what was handed you:
+Task = what follows `/be-delusional`, else latest request, else ask one line and stop. Prompt to improve: stop
+after rewrite. Task to do: rewrite, then execute. Cannot tell: stop after rewrite. **Mandate first:** law,
+frozen API, security/production patch, explicit minimal-change → stop, say why; delusion never overrides a
+mandate. **Done when:** branch named in one line.
 
-- **A prompt to improve** (meant for another agent or run): stop after the
-  rewrite.
-- **A task to do**: rewrite it, then execute it — see Execution.
-- If you cannot tell which, stop after the rewrite.
+## Ground first — no number without a command
 
-## Ground the target first
+Question (1) every requirement and the felt axis itself. Run/read what each number names; Baseline cites an
+existing command + today's value (`time cmd` — 41 min today); tame ceiling: basis or `UNMEASURED`. Axis
+unmeasurable here: name what's missing, ask/stop — substitute only on confirmation. Never invent a number.
 
-Escalation only counts when it is measured. Before any number enters the
-rewrite, run or read the thing it names: the benchmark command, the test
-count, the line count, the log. Done when the rewrite's baseline line names a
-command that exists in the repo and the value it produces today. If the
-baseline cannot be measured (no command, no access, needs credentials), say so
-in one line and pick a lever that is measurable with what is here. Never
-invent a number.
+Three caps before any target: **Ceiling** — proven prior cap ⇒ target = floor; never relabel/redefine after
+results; baseline already at target ⇒ stop, report. **Maximum** — cap at theoretical max; bounded (≤1.00): state
+headroom closed, "10x" ill-formed. **Amdahl** — name the wall's baseline share; targets past the non-wall share
+unreachable; p50 ≠ cumulative sum.
 
-For the systematization and proof levers, grounding is an **enumeration**:
-trace every live site the bug class can bite — every comparison, key, or
-grouping that shares the defect's shape, across every field and module, not
-only the field the user's example names — and list them file:line in the
-rewrite. A check suite built over an unfixed class locks the bug in.
+Sweep/proof grounding is **enumeration**: named sweep (grep/AST/call-graph of the defect's shape) over all
+fields/modules; each candidate probe-confirmed live; excluded sites listed with reasons; unconfirmed =
+*suspected, unverified*, separate. **Done when:** every confirmed site is file:line and live-probed.
 
-## Pick the lever
+## Pick one lever
 
-Escalate one axis the user already feels by an order of magnitude. Sharpest
-fit first; combine two when they reinforce and the ask genuinely spans both
-(10x plus delete half on a cleanup that also owns the slow path):
+One felt axis, escalated an order of magnitude; second only if reinforcing same axis and needed (YAGNI); no added scope.
 
-1. **10x–100x on a metric** — latency, throughput, memory, cost, build time,
-   token spend. The metric the user feels, not one you can game.
-2. **Radical subtraction** — delete half the code, config, dependencies, or
-   steps while every required behaviour survives. Deleting is the point;
-   relocating is not.
-3. **Total systematization** — sweep the class, not the case: every past bug
-   becomes an automated check, every endpoint a contract test, every flag
-   exercised.
-4. **Exhaustive proof** — extract the implicit invariants and verify them:
-   property test, fuzz, counterexample hunt. Prove it or produce the
-   counterexample.
+1. **10x–100x metric** — latency/throughput/memory/cost; the metric felt, not gameable.
+2. **Subtraction** — delete (2) half the code/config/steps, all required behaviour
+   survives; deleted = absent from tree + import graph, same denominator;
+   relocated ≠ deleted.
+3. **Systematization** — every bug of the class gets an automated check at every enumerated site.
+4. **Proof** — extract implicit invariants; property test, fuzz, counterexample hunt.
 
-Escalate the axis the user named; never add scope.
+**Done when:** one lever (two max, justified in half a line).
 
-## The rewrite
+## Rewrite — exactly five lines, user's voice
 
-One fenced block, in the user's voice, carrying exactly these five lines:
+- **Tame ceiling:** where the tame ask lands, with its number.
+- **Delusional target:** order-of-magnitude number + axis, capped above.
+- **Baseline:** existing command, today's value (enumeration attaches here for sweep/proof).
+- **Hard invariant:** must-stay-true line narrow enough cheating fails it; every affected metric a guard with
+  threshold; primary-vs-guard hierarchy — never trade guards for target; frozen labels/splits; cold/no-cache
+  where caching games it. Class-fix: identical on non-defective inputs, changed-to-spec on defective.
+- **Proof bar:** identical command on held-out inputs (tuning-input results never pass); paired both-orders ≥3
+  reps, median + spread, delta > control swing; fresh state each run; budget cap triggers floor; plus **honest
+  floor**.
 
-- **Tame ceiling:** what the current ask would land, with its number.
-- **Delusional target:** the order-of-magnitude number and its axis.
-- **Baseline:** the command that measures today, and today's value.
-- **Hard invariant:** the one line that must stay true — named so narrowly
-  that cheating cannot satisfy it.
-- **Proof bar:** the measurement that proves the target, and the **honest
-  floor**: if a wall stops the full target, the evidence that names the true
-  ceiling ends the job as a verified win.
+Prompt branch stops here; task branch executes.
 
-Then stop for a prompt, or continue for a task.
+## Execution
 
-### Example
+Baseline first; simplify (3) what remains; accelerate (4): shortest baseline→predict→edit→identical-rerun loop.
+Predict the delta (or per-site outcome) before editing; one lever at a time; missed prediction → revert, record
+why. Falsify before claiming: cold-cache/second run; per-site revert-proof (suite fails with defect restored at
+each site singly). Automate (5) last — only the proven per-site fix as a check, never before. Ask first before
+deleting public surfaces, paid spend, production/credentials, irreversible steps. **Done when:** each proof-bar
+element has its own evidence.
 
-`/be-delusional the nightly import has gotten slow`
+## Honest floor
 
-- Tame ceiling: an index or two, maybe 20% faster.
-- Delusional target: 100x faster nightly import.
-- Baseline: `time python -m tools.import_nightly --dry-run` — 41 min today.
-- Hard invariant: same rows in, same rows out (staging row count and checksum
-  equal); no schema change.
-- Proof bar: median of 3 timed runs ≤ 25 s, or a profile that names the wall
-  stopping it.
-
-## Execution (a task, not a prompt)
-
-One lever at a time. Run the baseline command first and record the number;
-re-run the identical command after each change. Predict the delta before
-editing; if the prediction fails, revert and record why. Falsify the win —
-cold cache, second run, an edge case — before claiming it. Hitting the honest
-floor is a verified win: report the wall and its evidence, not a faked 100x.
-End with the three numbers: baseline → after, target → landed, invariant →
-held.
-
-## Pitfalls
-
-- A target without an invariant invites corner-cutting; an invariant without
-  a measured proof bar invites "done" claims. Both lines are load-bearing.
-- A rewrite with no number, no command, or no floor is fluff, not delusion —
-  "world-class" and "dramatically" are not numbers.
-- A mutation check that reverts already-fixed code proves nothing about the
-  live instances: the revert-proof counts only when the class is fixed
-  everywhere the enumeration named.
-- Delusion is for the target, not the scope: any feature the rewrite adds
-  beyond the named axis is one the user never asked for.
+A verified win only after trying: attempts made, budget spent, wall measured — a floor named in the rewrite is a
+hypothesis, not a win. Reconcile the wall to the baseline: bottleneck share, reachable-count audit, or budget
+expiry with landed-so-far per site. Close with three numbers: baseline → after, target → landed, invariant +
+guards → held or broken.
