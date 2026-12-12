@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -44,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT: ${{ runner.temp }}/upstream-sync-report.md
         run: |
-          set -euo pipefail
+          set -uo pipefail
           if [ -z "$(git status --porcelain)" ]; then
             echo "no upstream drift"
             exit 0
@@ -54,13 +55,26 @@ jobs:
           git checkout -B upstream-sync
           git add -A
           git commit -m "chore: sync skills from their upstream originals"
-          git push -f origin upstream-sync
+          git push -f origin upstream-sync || exit 1
           title="upstream sync: review adapted skill copies"
           pr=$(gh pr list --head upstream-sync --state open --json number --jq '.[0].number // empty')
           if [ -n "$pr" ]; then
-            gh pr edit "$pr" --title "$title" --body-file "$REPORT"
+            gh pr edit "$pr" --title "$title" --body-file "$REPORT" && exit 0
+          fi
+          if gh pr create --title "$title" --head upstream-sync --base master --body-file "$REPORT"; then
+            exit 0
+          fi
+          # Repo setting "Allow GitHub Actions to create and approve pull requests" is
+          # off: GITHUB_TOKEN cannot open a PR. An issue can be filed, and the pushed
+          # branch still holds the reviewable diff.
+          echo "PR creation not permitted - filing an issue instead"
+          issue_title="upstream sync: skills drifted from their originals"
+          existing=$(gh issue list --state open --search "$issue_title in:title" --json number --jq '.[0].number // empty')
+          { cat "$REPORT"; echo; echo "Branch \`upstream-sync\` has the changes: https://github.com/${GITHUB_REPOSITORY}/compare/master...upstream-sync"; } > "$RUNNER_TEMP/issue-body.md"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue-body.md"
           else
-            gh pr create --title "$title" --head upstream-sync --base master --body-file "$REPORT"
+            gh issue create --title "$issue_title" --body-file "$RUNNER_TEMP/issue-body.md"
           fi
 
       - name: Job summary
