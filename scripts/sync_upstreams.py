@@ -88,10 +88,10 @@ def main() -> int:
             continue
         with open(sf, encoding="utf-8", errors="replace") as fh:
             local = fh.read()
-        if norm(upstream) == norm(local):
+        new_text = with_og_source(upstream, og_source(local))
+        if norm(new_text) == norm(local):
             rows.append((name, "identical", spec["upstream"]))
             continue
-        new_text = with_og_source(upstream, og_source(local))
         with open(sf, "w", encoding="utf-8") as fh:
             fh.write(new_text)
         changed += 1
