@@ -1,0 +1,25 @@
+{
+  "_comment": "Upstream origin of each skill that was derived from a public skill repo. .github/workflows/upstream-sync.yml fetches these weekly and opens a review PR when they drift. Add an entry only when the provenance is verified - a wrong upstream silently overwrites a skill. Left out on purpose: be-delusional and autoresearch-skill (their OG Source lines are contradictory or malformed, so the real origin is unconfirmed).",
+  "skills": {
+    "be-superintelligent": {
+      "upstream": "DannyMac180/skills",
+      "path": "be-superintelligent/SKILL.md",
+      "ref": "main"
+    },
+    "move_37": {
+      "upstream": "DannyMac180/skills",
+      "path": "move-37/SKILL.md",
+      "ref": "main"
+    },
+    "fable-loop": {
+      "upstream": "Sahir619/fable-method",
+      "path": "skills/fable-loop/SKILL.md",
+      "ref": "main"
+    },
+    "inference-optimisation-skill": {
+      "upstream": "sybil-solutions/inference-optimisation-skill",
+      "path": "skills/inference-optimisation/SKILL.md",
+      "ref": "main"
+    }
+  }
+}

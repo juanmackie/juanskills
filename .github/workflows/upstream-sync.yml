@@ -1,0 +1,79 @@
+name: upstream sync
+
+# The repo copies of skills that came from a public upstream are adapted, not
+# verbatim, so this never auto-merges: it fetches each upstream original listed
+# in upstreams.json, and when one drifted it pushes a branch and opens a PR with
+# a per-skill status table for a human review.
+#
+# It cannot see the live harness (/opt/data/skills) - that reconcile is host-side
+# with scripts/juanskills-sync.py. This workflow only polices the mirror.
+
+on:
+  schedule:
+    # Sundays 20:00 UTC = Monday 06:00 AEST
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: fetch upstream originals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare with upstream
+        id: sync
+        env:
+          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
+        run: |
+          set +e
+          python3 scripts/sync_upstreams.py
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the review pull request
+        if: steps.sync.outputs.rc == '0' || steps.sync.outputs.rc == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT: ${{ runner.temp }}/upstream-sync-report.md
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "no upstream drift"
+            exit 0
+          fi
+          git config user.name "upstream-sync bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -B upstream-sync
+          git add -A
+          git commit -m "chore: sync skills from their upstream originals"
+          git push -f origin upstream-sync
+          title="upstream sync: review adapted skill copies"
+          pr=$(gh pr list --head upstream-sync --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$REPORT"
+          else
+            gh pr create --title "$title" --head upstream-sync --base master --body-file "$REPORT"
+          fi
+
+      - name: Job summary
+        if: always()
+        env:
+          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
+        run: |
+          if [ -f "$UPSTREAM_SYNC_REPORT" ]; then
+            cat "$UPSTREAM_SYNC_REPORT" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail when an upstream could not be fetched
+        if: steps.sync.outputs.rc == '2'
+        run: |
+          echo "one or more upstream originals could not be fetched - check upstreams.json"
+          exit 1
