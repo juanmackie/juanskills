@@ -20,6 +20,11 @@
       "upstream": "sybil-solutions/inference-optimisation-skill",
       "path": "skills/inference-optimisation/SKILL.md",
       "ref": "main"
+    },
+    "frontend-design": {
+      "upstream": "anthropics/skills",
+      "path": "skills/frontend-design/SKILL.md",
+      "ref": "main"
     }
   }
 }
