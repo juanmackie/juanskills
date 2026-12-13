@@ -1,9 +1,11 @@
 name: upstream sync
 
-# The repo copies of skills that came from a public upstream are adapted, not
-# verbatim, so this never auto-merges: it fetches each upstream original listed
-# in upstreams.json, and when one drifted it pushes a branch and opens a PR with
-# a per-skill status table for a human review.
+# Keeps the repo copies of skills that came from a public upstream current.
+#
+# scripts/sync_upstreams.py does a 3-way merge (last synced upstream / local /
+# current upstream). A CLEAN merge is committed straight to master here. A
+# conflict, or a skill with no baseline yet, goes to the `upstream-sync` branch
+# and an issue - never auto-merged, because those copies are adapted by hand.
 #
 # It cannot see the live harness (/opt/data/skills) - that reconcile is host-side
 # with scripts/juanskills-sync.py. This workflow only polices the mirror.
@@ -27,41 +29,66 @@ jobs:
   sync:
     name: fetch upstream originals
     runs-on: ubuntu-latest
+    env:
+      UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
+      UPSTREAM_SYNC_RESULT: ${{ runner.temp }}/upstream-sync-result.json
+      UPSTREAM_SYNC_REVIEW_DIR: ${{ runner.temp }}/upstream-review
     steps:
       - uses: actions/checkout@v4
 
       - name: Compare with upstream
         id: sync
-        env:
-          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
         run: |
           set +e
           python3 scripts/sync_upstreams.py
           echo "rc=$?" >> "$GITHUB_OUTPUT"
 
-      - name: Open or update the review pull request
+      - name: Commit clean auto-merges to master
         if: steps.sync.outputs.rc == '0' || steps.sync.outputs.rc == '2'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPORT: ${{ runner.temp }}/upstream-sync-report.md
         run: |
           set -uo pipefail
           if [ -z "$(git status --porcelain)" ]; then
-            echo "no upstream drift"
+            echo "nothing merged automatically"
+            exit 0
+          fi
+          # GITHUB_TOKEN pushes do not trigger other workflows, so validate here
+          if ! python3 scripts/check_skills.py; then
+            echo "auto-merge failed the skill validator - discarding, left in review"
+            git reset --hard HEAD
+            git clean -fd
+            exit 0
+          fi
+          git config user.name "upstream-sync bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: auto-merge clean upstream changes"
+          git push origin HEAD:master || exit 1
+
+      - name: Publish skills that need a human merge
+        if: steps.sync.outputs.rc == '0' || steps.sync.outputs.rc == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ ! -d "$UPSTREAM_SYNC_REVIEW_DIR" ] || \
+             [ -z "$(find "$UPSTREAM_SYNC_REVIEW_DIR" -name SKILL.md -print -quit)" ]; then
+            echo "nothing to review"
             exit 0
           fi
           git config user.name "upstream-sync bot"
           git config user.email "actions@users.noreply.github.com"
           git checkout -B upstream-sync
+          cp -r "$UPSTREAM_SYNC_REVIEW_DIR"/. .
           git add -A
-          git commit -m "chore: sync skills from their upstream originals"
+          git commit -m "chore: upstream versions of skills that need a human merge"
           git push -f origin upstream-sync || exit 1
+
           title="upstream sync: review adapted skill copies"
           pr=$(gh pr list --head upstream-sync --state open --json number --jq '.[0].number // empty')
           if [ -n "$pr" ]; then
-            gh pr edit "$pr" --title "$title" --body-file "$REPORT" && exit 0
+            gh pr edit "$pr" --title "$title" --body-file "$UPSTREAM_SYNC_REPORT" && exit 0
           fi
-          if gh pr create --title "$title" --head upstream-sync --base master --body-file "$REPORT"; then
+          if gh pr create --title "$title" --head upstream-sync --base master --body-file "$UPSTREAM_SYNC_REPORT"; then
             exit 0
           fi
           # Repo setting "Allow GitHub Actions to create and approve pull requests" is
@@ -70,17 +97,15 @@ jobs:
           echo "PR creation not permitted - filing an issue instead"
           issue_title="upstream sync: skills drifted from their originals"
           existing=$(gh issue list --state open --search "$issue_title in:title" --json number --jq '.[0].number // empty')
-          { cat "$REPORT"; echo; echo "Branch \`upstream-sync\` has the changes: https://github.com/${GITHUB_REPOSITORY}/compare/master...upstream-sync"; } > "$RUNNER_TEMP/issue-body.md"
+          { cat "$UPSTREAM_SYNC_REPORT"; echo; echo "Branch \`upstream-sync\` has the changes: https://github.com/${GITHUB_REPOSITORY}/compare/master...upstream-sync"; } > "$RUNNER_TEMP/issue-body.md"
           if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue-body.md"
+            gh issue edit "$existing" --body-file "$RUNNER_TEMP/issue-body.md"
           else
             gh issue create --title "$issue_title" --body-file "$RUNNER_TEMP/issue-body.md"
           fi
 
       - name: Job summary
         if: always()
-        env:
-          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
         run: |
           if [ -f "$UPSTREAM_SYNC_REPORT" ]; then
             cat "$UPSTREAM_SYNC_REPORT" >> "$GITHUB_STEP_SUMMARY"

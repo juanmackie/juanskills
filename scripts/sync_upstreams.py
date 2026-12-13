@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Fetch each skill's upstream original and update the local copy when it drifted.
+"""Fetch each skill's upstream original and reconcile the local copy with it.
 
-Reads upstreams.json, compares every listed skill against its upstream raw file
-(whitespace-insensitive at line ends, CRLF-normalised) and rewrites the local
-SKILL.md with the upstream text when they differ, re-inserting the repo's
-`OG Source:` provenance line after the frontmatter if the local file had one.
+Reads upstreams.json. Per skill:
 
-The repo copies are *adapted*, not verbatim: this script only prepares a review
-diff. .github/workflows/upstream-sync.yml commits the result to a branch and
-opens a PR - nothing here auto-merges.
+  current  local already has the upstream content (or a 3-way merge is a no-op)
+  auto     the merge of base/local/upstream is CLEAN and changed the file
+           -> written in place; .github/workflows/upstream-sync.yml commits it
+  review   no baseline yet, or the merge conflicts -> the upstream version is
+           written to $UPSTREAM_SYNC_REVIEW_DIR for the review branch/issue; the
+           local file is left untouched
+  failed   upstream could not be fetched
+
+The baseline (upstream-baseline/<skill>/SKILL.md) is the upstream text at the last
+known sync point - it is the merge base, so a local adaptation and an upstream
+edit in different regions merge automatically, and the same region conflicts.
+A baseline only exists once the copy has been reconciled with upstream once;
+until then everything is review.
 
 Stdlib only, no auth (raw.githubusercontent.com is public).
 
+Env: UPSTREAM_SYNC_REPORT, UPSTREAM_SYNC_RESULT, UPSTREAM_SYNC_REVIEW_DIR
 Exit codes: 0 all good, 2 at least one upstream could not be fetched.
 """
 from __future__ import annotations
@@ -19,6 +27,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import urllib.error
@@ -26,11 +35,25 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "upstreams.json")
-# never inside the repo - the workflow commits the working tree with `git add -A`
-REPORT = os.environ.get("UPSTREAM_SYNC_REPORT",
-                       os.path.join(tempfile.gettempdir(), "upstream-sync-report.md"))
+BASELINE_DIR = os.path.join(ROOT, "upstream-baseline")
 RAW = "https://raw.githubusercontent.com/{upstream}/{ref}/{path}"
 TIMEOUT = 30
+
+TMP = tempfile.gettempdir()
+REPORT = os.environ.get("UPSTREAM_SYNC_REPORT", os.path.join(TMP, "upstream-sync-report.md"))
+RESULT = os.environ.get("UPSTREAM_SYNC_RESULT", os.path.join(TMP, "upstream-sync-result.json"))
+REVIEW_DIR = os.environ.get("UPSTREAM_SYNC_REVIEW_DIR", os.path.join(TMP, "upstream-review"))
+
+
+def read(p: str) -> str:
+    with open(p, encoding="utf-8", errors="replace") as fh:
+        return fh.read()
+
+
+def write(p: str, text: str) -> None:
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
 def skill_file(d: str) -> str | None:
@@ -65,58 +88,93 @@ def with_og_source(new_text: str, og: str | None) -> str:
     return f"{og}\n\n{new_text}"
 
 
+def three_way(local: str, base: str, upstream: str) -> tuple[str, int]:
+    """git merge-file: returns (merged text, conflict count). 0 = clean."""
+    with tempfile.TemporaryDirectory() as td:
+        paths = {}
+        for name, text in (("local", local), ("base", base), ("upstream", upstream)):
+            paths[name] = os.path.join(td, name)
+            write(paths[name], text)
+        r = subprocess.run(
+            ["git", "merge-file", "-p", "--diff3",
+             paths["local"], paths["base"], paths["upstream"]],
+            capture_output=True, text=True,
+        )
+        return r.stdout, r.returncode
+
+
 def main() -> int:
     with open(MANIFEST, encoding="utf-8") as fh:
         manifest = json.load(fh)
 
     rows: list[tuple[str, str, str]] = []  # skill, status, detail
-    failures = 0
-    changed = 0
+    result: dict[str, list[str]] = {"auto": [], "review": [], "current": [], "failed": []}
 
     for name, spec in sorted(manifest.get("skills", {}).items()):
         d = os.path.join(ROOT, name)
         sf = skill_file(d) if os.path.isdir(d) else None
         if sf is None:
             rows.append((name, "missing", "no SKILL.md in repo - entry is stale"))
+            result["failed"].append(name)
             continue
         url = RAW.format(upstream=spec["upstream"], ref=spec.get("ref", "main"), path=spec["path"])
         try:
             upstream = fetch(url)
         except (urllib.error.URLError, TimeoutError) as exc:
-            failures += 1
             rows.append((name, "fetch-failed", f"{url} ({exc})"))
+            result["failed"].append(name)
             continue
-        with open(sf, encoding="utf-8", errors="replace") as fh:
-            local = fh.read()
-        new_text = with_og_source(upstream, og_source(local))
-        if norm(new_text) == norm(local):
-            rows.append((name, "identical", spec["upstream"]))
-            continue
-        with open(sf, "w", encoding="utf-8") as fh:
-            fh.write(new_text)
-        changed += 1
-        rows.append((name, "updated", f"{spec['upstream']}/{spec['path']}"))
 
-    lines = [
+        local = read(sf)
+        og = og_source(local)
+        eff = with_og_source(upstream, og)
+        bp = os.path.join(BASELINE_DIR, name, "SKILL.md")
+        base = read(bp) if os.path.exists(bp) else None
+
+        if norm(local) == norm(eff):
+            status, detail = "current", spec["upstream"]
+            if base is None or norm(base) != norm(upstream):
+                write(bp, upstream)
+        elif base is None:
+            status, detail = "review", "no baseline yet - reconcile once, then it can auto-merge"
+        else:
+            merged, conflicts = three_way(local, with_og_source(base, og), upstream)
+            if conflicts == 0 and merged.strip():
+                if norm(merged) == norm(local):
+                    status, detail = "current", spec["upstream"]
+                else:
+                    write(sf, merged)
+                    status, detail = "auto", f"clean merge of {spec['upstream']}"
+                write(bp, upstream)
+            else:
+                status, detail = "review", f"merge conflict ({conflicts}) - human decision"
+
+        if status == "review":
+            write(os.path.join(REVIEW_DIR, name, "SKILL.md"), eff)
+        rows.append((name, status, detail))
+        result[status].append(name)
+
+    report = [
         "Upstream drift check for the skills in this repo.",
         "",
-        "| skill | status | upstream |",
+        "| skill | status | detail |",
         "| --- | --- | --- |",
         *[f"| `{n}` | {s} | {d} |" for n, s, d in rows],
         "",
-        f"{changed} updated, {failures} fetch failure(s).",
+        f"{len(result['auto'])} auto-merged, {len(result['review'])} need review, "
+        f"{len(result['current'])} current, {len(result['failed'])} failed.",
         "",
-        "> These repo copies are **adapted** (harness paths, condensed prompts, extra sections).",
-        "> Review each diff and fold in only what is genuinely upstream improvement -",
-        "> do not blind-merge, or local adaptations are lost.",
-        "> Merging here only updates the public mirror; the live harness copy still needs",
-        "> `juanskills-sync.py` reconcile on the host.",
+        "`auto` means a clean 3-way merge against the last synced upstream: local",
+        "adaptations and upstream edits did not touch the same region. It is committed",
+        "straight to master. `review` means no baseline exists yet or the merge",
+        "conflicted - the branch holds upstream's version, do not blind-merge it.",
+        "Merging here only updates the public mirror; the live harness copy still needs",
+        "`juanskills-sync.py` reconcile on the host.",
     ]
-    with open(REPORT, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-
-    print("\n".join(lines))
-    return 2 if failures else 0
+    write(REPORT, "\n".join(report) + "\n")
+    write(RESULT, json.dumps(result, indent=2) + "\n")
+    print("\n".join(report))
+    return 2 if result["failed"] else 0
 
 
 if __name__ == "__main__":
