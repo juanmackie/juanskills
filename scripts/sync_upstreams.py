@@ -88,6 +88,17 @@ def with_og_source(new_text: str, og: str | None) -> str:
     return f"{og}\n\n{new_text}"
 
 
+def strip_og_source(text: str) -> str:
+    """Remove the repo-added provenance line (and one blank line) before merging.
+
+    The line exists only in the repo copy, never upstream, so leaving it in the
+    local side of a 3-way merge reads as "upstream deleted it" and the merge
+    silently drops the provenance.
+    """
+    m = re.search(r"^OG Source:.*\n\n?", text, re.M)
+    return text[: m.start()] + text[m.end():] if m else text
+
+
 def three_way(local: str, base: str, upstream: str) -> tuple[str, int]:
     """git merge-file: returns (merged text, conflict count). 0 = clean."""
     with tempfile.TemporaryDirectory() as td:
@@ -138,7 +149,8 @@ def main() -> int:
         elif base is None:
             status, detail = "review", "no baseline yet - reconcile once, then it can auto-merge"
         else:
-            merged, conflicts = three_way(local, with_og_source(base, og), upstream)
+            merged, conflicts = three_way(strip_og_source(local), base, upstream)
+            merged = with_og_source(merged, og)
             if conflicts == 0 and merged.strip():
                 if norm(merged) == norm(local):
                     status, detail = "current", spec["upstream"]

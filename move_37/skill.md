@@ -9,6 +9,7 @@ description: >
   approaches", "don't just implement my first idea". NOT FOR: routine mechanical
   edits, formatting, or tasks where the approach is already settled.
 ---
+
 OG Source: https://github.com/DannyMac180/skills/tree/main/move-37
 
 # Move 37

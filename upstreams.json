@@ -25,6 +25,66 @@
       "upstream": "anthropics/skills",
       "path": "skills/frontend-design/SKILL.md",
       "ref": "main"
+    },
+    "nothing-design": {
+      "upstream": "dominikmartn/nothing-design-skill",
+      "path": "nothing-design/SKILL.md",
+      "ref": "main"
+    },
+    "improve": {
+      "upstream": "shadcn/improve",
+      "path": "skills/improve/SKILL.md",
+      "ref": "main"
+    },
+    "socratic-tutor": {
+      "upstream": "janestreet/agent_skills",
+      "path": "socratic-tutor/SKILL.md",
+      "ref": "master"
+    },
+    "janitor-swipe": {
+      "upstream": "khendzel/skills-janitor",
+      "path": "skills/janitor-swipe/SKILL.md",
+      "ref": "main"
+    },
+    "janitor-fix": {
+      "upstream": "khendzel/skills-janitor",
+      "path": "skills/janitor-fix/SKILL.md",
+      "ref": "main"
+    },
+    "janitor-report": {
+      "upstream": "khendzel/skills-janitor",
+      "path": "skills/janitor-report/SKILL.md",
+      "ref": "main"
+    },
+    "janitor-security": {
+      "upstream": "khendzel/skills-janitor",
+      "path": "skills/janitor-security/SKILL.md",
+      "ref": "main"
+    },
+    "janitor-value": {
+      "upstream": "khendzel/skills-janitor",
+      "path": "skills/janitor-value/SKILL.md",
+      "ref": "main"
+    },
+    "janitor-discover": {
+      "upstream": "khendzel/skills-janitor",
+      "path": "skills/janitor-discover/SKILL.md",
+      "ref": "main"
+    },
+    "be-delusional": {
+      "upstream": "DannyMac180/skills",
+      "path": "be-delusional/SKILL.md",
+      "ref": "main"
+    },
+    "autoresearch-skill": {
+      "upstream": "github/awesome-copilot",
+      "path": "skills/autoresearch/SKILL.md",
+      "ref": "main"
+    },
+    "architectural_hardening_verification": {
+      "upstream": "bruce-forte/facts",
+      "path": ".claude/skills/harden/SKILL.md",
+      "ref": "main"
     }
   }
 }

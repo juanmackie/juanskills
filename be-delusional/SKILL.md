@@ -8,8 +8,8 @@ description: >
   "push this way harder". Not for mandated
   minimal or conservative patches.
 ---
-OG Source: https://github.com/DannyMac180/skills/tree/main/move-37
 
+OG Source: https://github.com/DannyMac180/skills/tree/main/be-delusional
 # Be delusional
 A tenfold target pays only locked to a measured baseline, a hard invariant,
 and a proof bar stated before editing; otherwise it is vandalism.
