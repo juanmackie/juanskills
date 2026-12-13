@@ -29,15 +29,15 @@ jobs:
   sync:
     name: fetch upstream originals
     runs-on: ubuntu-latest
-    env:
-      UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
-      UPSTREAM_SYNC_RESULT: ${{ runner.temp }}/upstream-sync-result.json
-      UPSTREAM_SYNC_REVIEW_DIR: ${{ runner.temp }}/upstream-review
     steps:
       - uses: actions/checkout@v4
 
       - name: Compare with upstream
         id: sync
+        env:
+          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
+          UPSTREAM_SYNC_RESULT: ${{ runner.temp }}/upstream-sync-result.json
+          UPSTREAM_SYNC_REVIEW_DIR: ${{ runner.temp }}/upstream-review
         run: |
           set +e
           python3 scripts/sync_upstreams.py
@@ -68,6 +68,8 @@ jobs:
         if: steps.sync.outputs.rc == '0' || steps.sync.outputs.rc == '2'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
+          UPSTREAM_SYNC_REVIEW_DIR: ${{ runner.temp }}/upstream-review
         run: |
           set -uo pipefail
           if [ ! -d "$UPSTREAM_SYNC_REVIEW_DIR" ] || \
@@ -106,6 +108,8 @@ jobs:
 
       - name: Job summary
         if: always()
+        env:
+          UPSTREAM_SYNC_REPORT: ${{ runner.temp }}/upstream-sync-report.md
         run: |
           if [ -f "$UPSTREAM_SYNC_REPORT" ]; then
             cat "$UPSTREAM_SYNC_REPORT" >> "$GITHUB_STEP_SUMMARY"
