@@ -9,6 +9,7 @@ metadata:
 ---
 
 OG Source: https://github.com/github/awesome-copilot/blob/main/skills/autoresearch/SKILL.md
+
 # Autoresearch: Autonomous Iterative Experimentation
 
 An autonomous experimentation loop for any programming task. You define the goal and how to measure it; the agent iterates autonomously -- modifying code, running experiments, measuring results, and keeping or discarding changes -- until interrupted.
