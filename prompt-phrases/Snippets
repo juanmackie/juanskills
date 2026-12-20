@@ -43,3 +43,5 @@ I want a deeper version of this task, not a bigger one. Before rewriting it: (1)
 Our test suite is out of control. It’s packed with tests that don’t tell us anything useful, runs take forever, and flakiness has made CI results almost meaningless.I want to cut it down hard! At least half of these tests can probably go without hurting real-world quality or correctness.The goal is a suite that’s fast, trustworthy, and still actually protects the code.
 
 Delete everything in this codebase that isn't pulling its weight (dead code, unused dependencies, finished feature flags, duplicate helpers) without changing behavior, then show me the before/after.
+
+Hey my really cracked engineering friend had a look at what we're doing here and told me there was like a 10x improvement across the board and he recommends we should get this done in order to level the product up I just can't find them. Can you help? And give me the plan.
