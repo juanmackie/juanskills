@@ -1,44 +1,155 @@
 # prompt-phrases
 
-Curated engineering prompts, directives, and quick-reference snippets for the juanskills project.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Curated engineering prompts, directives, and quick-reference snippets.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Structure
 
-Each prompt lives in its own file, grouped by topic:
 
-| Topic | Path | Tags |
-|---|---|---|
-| Data-oriented design | `architecture/data-oriented-design.md` | `#architecture #performance` |
-| Agent locality & small blast radius | `architecture/agent-locality-blast-radius.md` | `#architecture #ddd #ai-agents` |
-| Small, reviewable, reversible changes | `architecture/small-reversible-changes.md` | `#process #code-review` |
-| Continuous maintenance & cleanup | `code-quality/continuous-maintenance.md` | `#cleanup #technical-debt` |
-| Executable architecture & standards via CI | `code-quality/executable-architecture.md` | `#ci #standards` |
-| Codebase audit: broken, inconsistent, dead | `code-quality/codebase-audit.md` | `#audit #refactor` |
-| Workaround & hack comment sweep | `code-quality/workaround-comments.md` | `#comments #hacks` |
-| Deeper rewrite approach (meta) | `meta/deeper-rewrite-approach.md` | `#meta #methodology` |
-| Reduce test suite | `testing/reduce-test-suite.md` | `#testing #ci` |
-| Delete dead code before/after | `testing/delete-dead-code.md` | `#cleanup #testing` |
-| 10x improvement plan | `misc/ten-x-improvement-plan.md` | `#consulting #strategy` |
 
-## How to add a new prompt
 
-1. Create a new markdown file in the most specific topic folder.
-2. Use kebab-case for the file name (e.g., `billing/refund-payment.md`).
-3. Add a header block at the top:
 
-   ```
-   # Title
-   Tags: #tag1 #tag2
-   Status: active
-   Last reviewed: YYYY-MM-DD
-   Source: personal notes / juanskills
-   Description: One sentence about what this prompt does.
-   ```
 
-4. Commit with a descriptive message.
 
-## Rules
 
-- One topic per file. Do not append unrelated prompts to an existing file.
-- Maximum two folder levels deep.
-- Keep the original `Snippets` file untouched until every new file is verified.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Each prompt lives in its own file:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Prompt Phrases
+
+This directory contains engineering prompts and directives, organized by topic.
+
+## Topics
+
+| Topic | Path | Description |
+|-------|------|-------------|
+| Data-oriented design | architecture/data-oriented-design.md | Redesign without caching |
+| Agent locality and blast radius | architecture/agent-locality-blast-radius.md | Organize by domain, not layers |
+| Small reversible changes | code-quality/small-reversible-changes.md | Minimum-diff, high-locality edits |
+| Continuous maintenance | code-quality/continuous-maintenance.md | Dead code, flags, flaky tests cleanup |
+| Executable architecture | code-quality/executable-architecture.md | CI-enforced modularity and standards |
+| Codebase audit | code-quality/codebase-audit.md | Find and fix broken/inconsistent code |
+| Workaround comments | code-quality/workaround-comments.md | Identify and remove hack comments |
+| Deeper rewrite approach | meta/deeper-rewrite-approach.md | Top professional methodology |
+| Reduce test suite | testing/reduce-test-suite.md | Cut low-value tests |
+| Delete dead code | testing/delete-dead-code.md | Remove dead code before/after |
+| Ten-x improvement plan | misc/ten-x-improvement-plan.md | 10x improvement plan |
+
+## Usage Rules
+
+- One topic per file. Do not append new prompts to an existing file.
+- Use kebab-case file names.
+- Keep folder depth to 2-3 levels max.
+- Add a header block to every file: title, tags, status, last reviewed, source, description.
+- Never edit the original `Snippets` file until all replacements are verified.
