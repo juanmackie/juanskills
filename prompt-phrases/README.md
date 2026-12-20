@@ -144,10 +144,16 @@ This directory contains engineering prompts and directives, organized by topic.
 | Executable architecture | code-quality/executable-architecture.md | CI-enforced modularity and standards |
 | Codebase audit | code-quality/codebase-audit.md | Find and fix broken/inconsistent code |
 | Workaround comments | code-quality/workaround-comments.md | Identify and remove hack comments |
+| Replace custom with libraries | code-quality/replace-custom-with-libraries.md | Swap custom code for maintained OSS |
+| Ontological workarounds audit | code-quality/ontological-workarounds-audit.md | Enumerate workarounds for model mismatch |
+| Musk five-laws review | code-quality/musk-five-laws-review.md | Duplication, over-engineering, 5 laws plan |
 | Deeper rewrite approach | meta/deeper-rewrite-approach.md | Top professional methodology |
 | Be thorough and bold | meta/be-thorough-and-bold.md | Thorough analysis, bold recommendations |
 | Abstract thinking | meta/abstract-thinking.md | Reason at a higher abstraction |
 | Minimal human attention | meta/minimal-human-attention.md | Max value per unit of attention |
+| Unreasonably ambitious task | meta/unreasonably-ambitious-task.md | The most ambitious task worth attempting |
+| Past-week choices to rules | meta/past-week-choices-to-rules.md | Turn repeated choices into standing rules |
+| Perspective modeling for communication | meta/perspective-modeling-communication.md | Reader model + fresh-agent clarity loop |
 | Reduce test suite | testing/reduce-test-suite.md | Cut low-value tests |
 | Test sweep | testing/test-sweep.md | Remove tests that re-assert source |
 | Test that breaks design | testing/test-that-breaks-design.md | Invalidate the design on day one |
