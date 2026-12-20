@@ -136,13 +136,21 @@ This directory contains engineering prompts and directives, organized by topic.
 |-------|------|-------------|
 | Data-oriented design | architecture/data-oriented-design.md | Redesign without caching |
 | Agent locality and blast radius | architecture/agent-locality-blast-radius.md | Organize by domain, not layers |
+| Irreducible constraints | architecture/irreducible-constraints.md | Strip to constraints, rebuild from zero |
+| Principal architect rewrite | architecture/principal-architect-rewrite.md | What an architect rewrites first |
+| Higher-level abstraction | architecture/higher-level-abstraction.md | Make the problem disappear |
 | Small reversible changes | code-quality/small-reversible-changes.md | Minimum-diff, high-locality edits |
 | Continuous maintenance | code-quality/continuous-maintenance.md | Dead code, flags, flaky tests cleanup |
 | Executable architecture | code-quality/executable-architecture.md | CI-enforced modularity and standards |
 | Codebase audit | code-quality/codebase-audit.md | Find and fix broken/inconsistent code |
 | Workaround comments | code-quality/workaround-comments.md | Identify and remove hack comments |
 | Deeper rewrite approach | meta/deeper-rewrite-approach.md | Top professional methodology |
+| Be thorough and bold | meta/be-thorough-and-bold.md | Thorough analysis, bold recommendations |
+| Abstract thinking | meta/abstract-thinking.md | Reason at a higher abstraction |
+| Minimal human attention | meta/minimal-human-attention.md | Max value per unit of attention |
 | Reduce test suite | testing/reduce-test-suite.md | Cut low-value tests |
+| Test sweep | testing/test-sweep.md | Remove tests that re-assert source |
+| Test that breaks design | testing/test-that-breaks-design.md | Invalidate the design on day one |
 | Delete dead code | testing/delete-dead-code.md | Remove dead code before/after |
 | Ten-x improvement plan | misc/ten-x-improvement-plan.md | 10x improvement plan |
 
