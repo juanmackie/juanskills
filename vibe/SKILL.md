@@ -1,6 +1,6 @@
 ---
 name: vibe
-description: Sourced improvement experiments — research candidate ideas, benchmark each in an isolated Git clone against a fresh baseline, keep only measured wins, apply at finish. Use when asked to improve a project with evidence, test a performance or quality hypothesis, harvest ideas from GitHub, Hacker News, and arXiv papers, or when the vibe_full / vibe_discover tools are registered.
+description: Sourced improvement experiments — research candidate ideas, benchmark each in an isolated Git clone against a fresh baseline, keep only measured wins, apply at finish. Use when asked to improve a project with evidence, test a performance or quality hypothesis, harvest ideas from GitHub, Hacker News, arXiv papers, Hugging Face or ModelScope, or when the vibe_full / vibe_discover tools are registered.
 ---
 
 # Vibe
@@ -29,6 +29,10 @@ Also check these continuously updating sources for fresh candidates:
 - https://github.com/trending
 - https://news.ycombinator.com/newest
 - https://github.com/topics/{topic} (replace `{topic}` with a focused mechanism, e.g. `performance`, `caching`, `agentic-coding`)
+- https://huggingface.co/models?sort=trending and https://huggingface.co/spaces?sort=trending
+- https://modelscope.cn/models
+
+Model hubs count as sources because their cards often describe a mechanism and link the implementation: read the card (`https://huggingface.co/<owner>/<repo>/raw/main/README.md`, or `https://modelscope.cn/api/v1/models/<owner>/<name>/repo?Revision=master&FilePath=README.md`) and the linked repo before listing a candidate. `vibe_discover` does not cover them.
 
 For mechanisms with research literature (algorithms, data structures, scheduling, compression, caching, model inference), also search arXiv directly — `vibe_discover` does not cover it. See [Searching arXiv](#searching-arxiv).
 
@@ -101,7 +105,7 @@ Field errors are precise: read the message, correct that field, and move on rath
 
 - GitHub search samples the first page across topic and star bands. Anonymous access is capped near ten requests a minute, so `coverage.limited` and `complete: false` are normal outcomes — report the gap instead of treating the sample as exhaustive.
 - last30days covers keyless web and Hacker News in an isolated temporary home, without browser cookies. `source_status` and each result URL travel with the data.
-- Services receive the topic, so keep credentials, private project details, and personal data out of it. This applies to arXiv searches too.
+- Services receive the topic, so keep credentials, private project details, and personal data out of it. This applies to arXiv, Hugging Face, and ModelScope searches too.
 
 ## Searching arXiv
 

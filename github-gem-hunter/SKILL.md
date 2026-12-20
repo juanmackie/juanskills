@@ -6,15 +6,16 @@ description: >
   Use when the user asks to find hidden gems, underrated projects, missed
   opportunities, or non-obvious repos in a domain, technology, or topic.
   Sweeps topic clusters, star bands, recency windows, low-star ranges, and
-  paper-linked repos, then ranks by gem signals (velocity, activity, README
-  quality) rather than raw stars.
+  repos linked from papers and model hubs (arXiv, Hugging Face, ModelScope),
+  then ranks by gem signals (velocity, activity, README quality) rather than
+  raw stars.
   Not for finding the most popular repo in a category, and not for code search.
 license: MIT
 metadata:
   author: Juan Mackie
-  version: 0.2.0
+  version: 0.3.0
   domain: developer-tools
-  tags: [github, arxiv, discovery, research, open-source]
+  tags: [github, arxiv, huggingface, modelscope, discovery, research, open-source]
 ---
 
 # GitHub Gem Hunter
@@ -22,7 +23,8 @@ metadata:
 ## Purpose
 Surface high-value, low-visibility GitHub repositories for a given domain by
 searching widely across the topic graph and deeply across star and date bands,
-and by following links from recent arXiv papers to their code.
+and by following links from recent arXiv papers, Hugging Face and ModelScope
+model cards to their code.
 
 ## When to use
 - User asks for "hidden gems," "underrated," "missed opportunities," or
@@ -39,8 +41,8 @@ and by following links from recent arXiv papers to their code.
   (warn about limits, or ask them to run `gh auth login`).
 
 ## Privacy
-The topic is sent to GitHub and arXiv. Keep credentials, private project
-details, and personal data out of it.
+The topic is sent to GitHub, arXiv, Hugging Face, and ModelScope. Keep
+credentials, private project details, and personal data out of it.
 
 ## Execution pipeline
 
@@ -59,6 +61,9 @@ details, and personal data out of it.
   not exhausted.
 - arXiv needs no key. Its API allows one request per 3 seconds on one
   connection.
+- Hugging Face and ModelScope public endpoints need no key either (Phase 5b).
+  Send a normal `User-Agent`, keep bulk listing to a few calls per phrase, and
+  back off on 429 like GitHub.
 
 ### Phase 1 — Topic expansion (wide)
 1. Query `/search/topics?q=<user-topic>` to find matching topic names.
@@ -116,6 +121,39 @@ The API returns only the abstract and comment, so links that appear only in the
 paper body are missed. A paper date says nothing about repo activity: check
 `pushed_at` like any other candidate.
 
+### Phase 5b — Model-hub cross-reference (Hugging Face, ModelScope)
+Model hubs host code that never gets a GitHub star, and their model cards
+usually link back to the implementation. Treat them as a second paper-like
+source: find hub entries, read the card, resolve the GitHub link.
+
+Hugging Face (public JSON API, no key):
+- `GET https://huggingface.co/api/models?search=<phrase>&sort=lastModified&direction=-1&limit=50`
+  (the same parameters work on `/api/spaces` and `/api/datasets`).
+- Each result carries `id`, `likes`, `downloads`, `lastModified`, `tags`, and
+  sometimes `cardData.base_model`. Read the card at
+  `https://huggingface.co/<owner>/<repo>/raw/main/README.md`.
+
+ModelScope (public API, no key):
+- Metadata: `GET https://modelscope.cn/api/v1/models/{owner}/{name}` returns
+  `{Code, Data:{...}}` with stars, downloads, and dates.
+- Card: `GET https://modelscope.cn/api/v1/models/{owner}/{name}/repo?Revision=master&FilePath=README.md`
+- No documented public search endpoint exists: browse
+  `https://modelscope.cn/models` for names, then resolve each through the API
+  above. Do not guess endpoints.
+
+For each hub entry:
+1. Extract `https://github.com/<owner>/<repo>` links from the card body and its
+   YAML (`library_name`, `base_model`, `tags`), stripping trailing punctuation
+   as in Phase 5.
+2. Resolve each with `GET /repos/{owner}/{repo}`; drop 404s and archived repos.
+3. Tag each hit `hub: huggingface/<id>` or `hub: modelscope/<id>` and merge it
+   into the candidate set.
+4. Hub popularity is not GitHub activity: a model with thousands of downloads
+   can point at a dead repo, so check `pushed_at` like any other candidate.
+
+Run this phase for research or ML topics; skip it for topics with no model
+ecosystem and say so.
+
 ### Phase 6 — Deduplicate and enrich
 - Deduplicate by `full_name` (case-insensitive).
 - The search results already include stars, forks, `open_issues_count`,
@@ -140,7 +178,7 @@ the methodology note.
 | recency | 0.25 | days since last push, lower is better |
 | README length and structure | 0.20 | bytes plus presence of install and usage sections |
 | topic relevance density | 0.15 | share of the cluster's topics the repo carries |
-| paper link | 0.10 | 1 if an arXiv paper links to it |
+| paper or hub link | 0.10 | 1 if an arXiv paper or a model card links to it |
 
 Use issue responsiveness as a tiebreaker only when you already fetched it.
 
@@ -148,15 +186,17 @@ Group results into:
 - **Active gems** (recent commits, rising velocity)
 - **Pre-traction gems** (low stars, recent activity)
 - **Research-linked gems** (arXiv-linked, low stars, recent push)
+- **Hub-linked gems** (Hugging Face or ModelScope card links to the repo, low
+  stars, recent push)
 - **Gap fills** (repos that bridge two topic clusters)
 
 ### Phase 8 — Output
 Return a ranked markdown table with columns:
 `repo | stars | age | last push | license | why it's a gem`
-Link each repo name to its URL. Cite the arXiv id in "why it's a gem" for
-paper-linked repos. Include a short methodology note (topics, bands and
-pages covered, weights, whether arXiv was used) and a caveat about API rate
-limits and any bands left unexhausted.
+Link each repo name to its URL. Cite the arXiv id or the hub id in "why it's a
+gem" for paper- or hub-linked repos. Include a short methodology note (topics,
+bands and pages covered, weights, whether arXiv and the model hubs were used)
+and a caveat about API rate limits and any bands left unexhausted.
 
 ## Error handling
 - On HTTP 403 or 429 from GitHub: read `Retry-After`, or `x-ratelimit-reset` when
@@ -168,6 +208,8 @@ limits and any bands left unexhausted.
 - On empty results for a star band: skip the band and continue.
 - On arXiv HTTP 429/503 or unparseable XML: wait 10 seconds and retry once. If it
   still fails, skip Phase 5 and say so. Never let arXiv block the GitHub results.
+- On Hugging Face or ModelScope HTTP 429: back off exponentially and lower the
+  page size. On 404 from a hub repo or card: skip that entry and continue.
 
 ## Limitations
 - GitHub search caps each query at 1,000 results; slicing mitigates but does not
@@ -177,4 +219,6 @@ limits and any bands left unexhausted.
 - arXiv matching is keyword-based and the API has no citation or popularity
   data. Preprints are not peer reviewed; a paper's claims are leads, not
   evidence.
+- Model-hub signals (downloads, likes) measure usage, not code quality, and
+  many hub repos publish no GitHub link at all.
 - Gem weights are not tuned against a labelled set.
