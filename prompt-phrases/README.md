@@ -151,6 +151,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Be thorough and bold | meta/be-thorough-and-bold.md | Thorough analysis, bold recommendations |
 | Abstract thinking | meta/abstract-thinking.md | Reason at a higher abstraction |
 | Minimal human attention | meta/minimal-human-attention.md | Max value per unit of attention |
+| Ten things overnight | meta/ten-things-overnight.md | Pick the top ten needs, get them done |
 | Unreasonably ambitious task | meta/unreasonably-ambitious-task.md | The most ambitious task worth attempting |
 | Past-week choices to rules | meta/past-week-choices-to-rules.md | Turn repeated choices into standing rules |
 | Perspective modeling for communication | meta/perspective-modeling-communication.md | Reader model + fresh-agent clarity loop |
