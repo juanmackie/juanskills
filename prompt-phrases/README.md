@@ -139,6 +139,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Irreducible constraints | architecture/irreducible-constraints.md | Strip to constraints, rebuild from zero |
 | Principal architect rewrite | architecture/principal-architect-rewrite.md | What an architect rewrites first |
 | Higher-level abstraction | architecture/higher-level-abstraction.md | Make the problem disappear |
+| Optimise 100x from first principles | architecture/optimise-100x-first-principles.md | 100x without new resources, evidence first |
 | Small reversible changes | code-quality/small-reversible-changes.md | Minimum-diff, high-locality edits |
 | Continuous maintenance | code-quality/continuous-maintenance.md | Dead code, flags, flaky tests cleanup |
 | Executable architecture | code-quality/executable-architecture.md | CI-enforced modularity and standards |
@@ -147,6 +148,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Replace custom with libraries | code-quality/replace-custom-with-libraries.md | Swap custom code for maintained OSS |
 | Ontological workarounds audit | code-quality/ontological-workarounds-audit.md | Enumerate workarounds for model mismatch |
 | Musk five-laws review | code-quality/musk-five-laws-review.md | Duplication, over-engineering, 5 laws plan |
+| Shift left error prevention | code-quality/shift-left-error-prevention.md | Fix root causes, prevent upstream |
 | Deeper rewrite approach | meta/deeper-rewrite-approach.md | Top professional methodology |
 | Be thorough and bold | meta/be-thorough-and-bold.md | Thorough analysis, bold recommendations |
 | Abstract thinking | meta/abstract-thinking.md | Reason at a higher abstraction |
