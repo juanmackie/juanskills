@@ -158,6 +158,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Unreasonably ambitious task | meta/unreasonably-ambitious-task.md | The most ambitious task worth attempting |
 | Past-week choices to rules | meta/past-week-choices-to-rules.md | Turn repeated choices into standing rules |
 | Perspective modeling for communication | meta/perspective-modeling-communication.md | Reader model + fresh-agent clarity loop |
+| Agent inefficiency forensics | meta/agent-inefficiency-forensics.md | Mine 30 days of agent history for silly slowdowns and blockers |
 | Reduce test suite | testing/reduce-test-suite.md | Cut low-value tests |
 | Test sweep | testing/test-sweep.md | Remove tests that re-assert source |
 | Test that breaks design | testing/test-that-breaks-design.md | Invalidate the design on day one |
