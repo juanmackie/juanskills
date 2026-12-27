@@ -138,6 +138,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Agent locality and blast radius | architecture/agent-locality-blast-radius.md | Organize by domain, not layers |
 | Irreducible constraints | architecture/irreducible-constraints.md | Strip to constraints, rebuild from zero |
 | Principal architect rewrite | architecture/principal-architect-rewrite.md | What an architect rewrites first |
+| Principal systems lead latent flaw | architecture/principal-systems-lead-latent-flaw.md | Highest-leverage latent reliability flaw, verified fix |
 | Higher-level abstraction | architecture/higher-level-abstraction.md | Make the problem disappear |
 | Optimise 100x from first principles | architecture/optimise-100x-first-principles.md | 100x without new resources, evidence first |
 | Small reversible changes | code-quality/small-reversible-changes.md | Minimum-diff, high-locality edits |
