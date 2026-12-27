@@ -2,7 +2,7 @@
 
 Skills and prompt phrases, indexed from each file's own frontmatter.
 
-- [Interactive index](index.html) — searchable, filterable card index (60 entries)
+- [Interactive index](index.html) — searchable, filterable card index (61 entries)
 - [Prompt phrase library](prompt-phrases/README.md)
 - Rebuild this index: `python3 scripts/build_index.py`
 
@@ -40,7 +40,7 @@ Skills and prompt phrases, indexed from each file's own frontmatter.
 | [vibe](vibe/SKILL.md) | Sourced improvement experiments — research candidate ideas, benchmark each in an isolated Git clone against a fresh baseline, keep only measured wins, apply at finish. Use when asked to improve a project with evidence, test a performance or quality hypothesis, harvest ideas from GitHub, Hacker News, arXiv papers, Hugging Face or ModelScope, or when the vibe_full / vibe_discover tools are registered. |
 | [witnessed-work](witnessed-work/SKILL.md) | Create, verify, and close witnessed artifacts (evidence-backed deliverables that persist past the session). Covers loop-closing discipline, contradiction logging, out-of-band directive handling, identity tracking, and the verification gate. For Juan's Telos framework: P0 (stance paradox) → S2 (make work witnessable) / G4 (reputation compounding). |
 
-## Prompt phrases (31)
+## Prompt phrases (32)
 
 | Title | Topic | Path | Description |
 |-------|-------|------|-------------|
@@ -50,6 +50,7 @@ Skills and prompt phrases, indexed from each file's own frontmatter.
 | Reduce to irreducible constraints and rebuild from zero | architecture | [prompt-phrases/architecture/irreducible-constraints.md](prompt-phrases/architecture/irreducible-constraints.md) | Prompt to strip a problem to its irreducible constraints and rebuild the design from zero. |
 | Optimise for 100x from first principles | architecture | [prompt-phrases/architecture/optimise-100x-first-principles.md](prompt-phrases/architecture/optimise-100x-first-principles.md) | Prompt to find a 100x optimisation without new resources by re-examining architecture from first principles against real files and data, then delivering an evidence-backed proposal with a minimal validation path before any change. |
 | What a principal architect would rewrite first | architecture | [prompt-phrases/architecture/principal-architect-rewrite.md](prompt-phrases/architecture/principal-architect-rewrite.md) | Prompt to surface what a principal architect would immediately rewrite before starting. |
+| Diagnose and fix the highest-leverage latent reliability flaw as Principal Systems Lead | architecture | [prompt-phrases/architecture/principal-systems-lead-latent-flaw.md](prompt-phrases/architecture/principal-systems-lead-latent-flaw.md) | Prompt to act as Principal Systems Lead: diagnose and fix the single highest-leverage latent flaw threatening production reliability and operator trust, with verified remediation and no rubber-stamping of delegated work. |
 | Read this entire project and find everything broken | code-quality | [prompt-phrases/code-quality/codebase-audit.md](prompt-phrases/code-quality/codebase-audit.md) | Prompt to audit a codebase for broken, inconsistent, inefficient, or unneeded items. |
 | Continuous maintenance and cleanup loops | code-quality | [prompt-phrases/code-quality/continuous-maintenance.md](prompt-phrases/code-quality/continuous-maintenance.md) | Prompt to address dead code, stale feature flags, flaky tests, CI cost reduction, and documentation drift as they occur. |
 | Make architecture and standards executable and discoverable | code-quality | [prompt-phrases/code-quality/executable-architecture.md](prompt-phrases/code-quality/executable-architecture.md) | Prompt to enforce modularity, dependency direction, complexity budgets, and standards via CI and keep navigability high. |
