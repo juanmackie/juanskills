@@ -149,6 +149,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Replace custom with libraries | code-quality/replace-custom-with-libraries.md | Swap custom code for maintained OSS |
 | Ontological workarounds audit | code-quality/ontological-workarounds-audit.md | Enumerate workarounds for model mismatch |
 | Musk five-laws review | code-quality/musk-five-laws-review.md | Duplication, over-engineering, 5 laws plan |
+| Compute footprint audit | code-quality/compute-footprint-audit.md | Audit repo and CI/CD for compute bottlenecks, open verified compute-win PRs |
 | Radical simplification | code-quality/radical-simplification.md | Cut LOC 30%+, split god files, unify helpers, via checked sub-threads |
 | Shift left error prevention | code-quality/shift-left-error-prevention.md | Fix root causes, prevent upstream |
 | Deeper rewrite approach | meta/deeper-rewrite-approach.md | Top professional methodology |

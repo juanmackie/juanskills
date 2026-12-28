@@ -61,19 +61,19 @@ details.prompt pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.6
 <header>
   <div class="label">juanskills</div>
   <h1>Skill and prompt index</h1>
-  <p class="count">29 skills · 32 prompt phrases · 61 entries</p>
+  <p class="count">29 skills · 33 prompt phrases · 62 entries</p>
 </header>
 <div class="controls">
   <label class="label" for="q">Search</label>
   <input id="q" type="search" placeholder="Filter by title, description, tag or text" autocomplete="off">
   <div class="chips" role="group" aria-label="Filter by type">
-    <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button><button type="button" class="chip" data-filter="skill" aria-pressed="false">Skills (29)</button><button type="button" class="chip" data-filter="prompt" aria-pressed="false">Prompt phrases (32)</button>
+    <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button><button type="button" class="chip" data-filter="skill" aria-pressed="false">Skills (29)</button><button type="button" class="chip" data-filter="prompt" aria-pressed="false">Prompt phrases (33)</button>
   </div>
   <div class="chips" role="group" aria-label="Filter prompt phrases by topic">
     <button type="button" class="chip" data-filter="topic:architecture" aria-pressed="false">Architecture</button><button type="button" class="chip" data-filter="topic:code-quality" aria-pressed="false">Code quality</button><button type="button" class="chip" data-filter="topic:meta" aria-pressed="false">Meta</button><button type="button" class="chip" data-filter="topic:misc" aria-pressed="false">Misc</button><button type="button" class="chip" data-filter="topic:testing" aria-pressed="false">Testing</button>
   </div>
 </div>
-<p class="statusline" id="status" role="status">Showing 61 of 61</p>
+<p class="statusline" id="status" role="status">Showing 62 of 62</p>
 <section class="grid" id="grid" aria-label="Index entries">
 <article class="card" data-kind="skill" data-topic="skills" data-search="agent-self-improvement operationalize self-improvement for ai agents: convert reflection into behavior change, manage memory bloat, audit canonical facts, and mechanically enforce lessons. use when the agent is reviewing its own performance, identifying recurring patterns, or proposing changes to its operating instructions (soul.md), memory store, or cron jobs. triggers on phrases like &#x27;improve yourself&#x27;, &#x27;10x your operation&#x27;, &#x27;review your memory&#x27;, &#x27;fix your behavior&#x27;, &#x27;why do you keep doing x&#x27;.   agent-self-improvement/skill.md"><div class="card-head"><span class="label">Skill</span><a class="path" href="agent-self-improvement/SKILL.md">agent-self-improvement/SKILL.md</a></div><h2>agent-self-improvement</h2><p class="desc">Operationalize self-improvement for AI agents: convert reflection into behavior change, manage memory bloat, audit canonical facts, and mechanically enforce lessons. Use when the agent is reviewing its own performance, identifying recurring patterns, or proposing changes to its operating instructions (SOUL.md), memory store, or cron jobs. Triggers on phrases like &#x27;improve yourself&#x27;, &#x27;10x your operation&#x27;, &#x27;review your memory&#x27;, &#x27;fix your behavior&#x27;, &#x27;why do you keep doing X&#x27;.</p></article>
 <article class="card" data-kind="skill" data-topic="skills" data-search="ascii-diagram-architect generate high-utility, tool-agnostic ascii diagrams and flowcharts within code comments or documentation, following the formal &quot;design space of ascii drawings&quot; (hayatpur et al., 2024). use when the user asks to &quot;visualize,&quot; &quot;diagram,&quot; &quot;flowchart,&quot; or &quot;map out&quot; a process, data structure, or system architecture using plain text.   ascii-diagram-architect/skill.md"><div class="card-head"><span class="label">Skill</span><a class="path" href="ascii-diagram-architect/SKILL.md">ascii-diagram-architect/SKILL.md</a></div><h2>ascii-diagram-architect</h2><p class="desc">Generate high-utility, tool-agnostic ASCII diagrams and flowcharts within code comments or documentation, following the formal &quot;Design Space of ASCII Drawings&quot; (Hayatpur et al., 2024). Use when the user asks to &quot;visualize,&quot; &quot;diagram,&quot; &quot;flowchart,&quot; or &quot;map out&quot; a process, data structure, or system architecture using plain text.</p></article>
@@ -154,6 +154,37 @@ Workflow:
 read this entire project and find everything that&#x27;s broken, inconsistent, inefficient, or no longer needed. fix what you&#x27;re sure about and list the rest for me to review. prompt-phrases/code-quality/codebase-audit.md"><div class="card-head"><span class="label">Code quality</span><a class="path" href="prompt-phrases/code-quality/codebase-audit.md">prompt-phrases/code-quality/codebase-audit.md</a></div><h2>Read this entire project and find everything broken</h2><p class="desc">Prompt to audit a codebase for broken, inconsistent, inefficient, or unneeded items.</p><div class="tags"><span class="tag">#code-quality</span><span class="tag">#audit</span><span class="tag">#refactor</span></div><details class="prompt"><summary>Show prompt</summary><pre>## Read this entire project and find everything that&#x27;s broken, inconsistent, inefficient, or no longer needed
 
 Read this entire project and find everything that&#x27;s broken, inconsistent, inefficient, or no longer needed. Fix what you&#x27;re sure about and list the rest for me to review.</pre><button type="button" class="copy" data-copy>Copy</button></details></article>
+<article class="card" data-kind="prompt" data-topic="code-quality" data-search="audit repository and ci/cd for compute bottlenecks prompt to audit a repository and its ci/cd for real compute bottlenecks and pipeline waste, then open minimal verified compute-win prs and defer unprovable hypotheses to telemetry. code-quality performance ci audit pull-request yagni audit this repository and its ci/cd workflows for real compute bottlenecks—cpu saturation, memory pressure, allocation churn, i/o stalls, redundant work, and pipeline waste—using the tools available in this environment.
+
+focus on high-signal reductions in total compute footprint rather than micro-optimizations. exercise judgment across algorithmic, structural, architectural, and workflow layers. where a hypothesis cannot be confirmed without production telemetry or profiling data that you lack, do not guess or land speculative changes; document the hypothesis, the evidence needed, and the exact measurement command or instrumentation required in your final report or as an issue/comment if permitted.
+
+constraints &amp; verification:
+- operate strictly within repo conventions, existing dependencies, and available ci tools. do not introduce new paid services, external infrastructure, or breaking public api changes.
+- before opening a pr, run the repo&#x27;s relevant test suite and, where feasible, a local or synthetic benchmark demonstrating before/after behavior (timing, allocations, memory, or ci step duration). if a change cannot be verified cleanly, leave it out of prs and list it under &quot;unverified / needs telemetry.&quot;
+- keep each pr minimal, isolated, and reversible, splitting changes whenever risk levels differ. never mix unrelated refactors into an optimization pr.
+
+deliverables:
+- open one pr per verified, high-signal win.
+- start every pr description with `compute wins`.
+- include in each pr description: expected impact, risk tier (`low`, `medium`, `high`), before/after evidence (or why it is structural/static), key trade-offs, and rollback path.
+- conclude with a concise summary ranking all opened prs by impact and risk, plus any deferred hypotheses requiring production profiles.
+
+apply yagni, elon musk 5 laws, boy scout rule. we want nil trade offs and regression seeking the goal prompt-phrases/code-quality/compute-footprint-audit.md"><div class="card-head"><span class="label">Code quality</span><a class="path" href="prompt-phrases/code-quality/compute-footprint-audit.md">prompt-phrases/code-quality/compute-footprint-audit.md</a></div><h2>Audit repository and CI/CD for compute bottlenecks</h2><p class="desc">Prompt to audit a repository and its CI/CD for real compute bottlenecks and pipeline waste, then open minimal verified compute-win PRs and defer unprovable hypotheses to telemetry.</p><div class="tags"><span class="tag">#code-quality</span><span class="tag">#performance</span><span class="tag">#ci</span><span class="tag">#audit</span><span class="tag">#pull-request</span><span class="tag">#yagni</span></div><details class="prompt"><summary>Show prompt</summary><pre>Audit this repository and its CI/CD workflows for real compute bottlenecks—CPU saturation, memory pressure, allocation churn, I/O stalls, redundant work, and pipeline waste—using the tools available in this environment.
+
+Focus on high-signal reductions in total compute footprint rather than micro-optimizations. Exercise judgment across algorithmic, structural, architectural, and workflow layers. Where a hypothesis cannot be confirmed without production telemetry or profiling data that you lack, do not guess or land speculative changes; document the hypothesis, the evidence needed, and the exact measurement command or instrumentation required in your final report or as an issue/comment if permitted.
+
+Constraints &amp; verification:
+- Operate strictly within repo conventions, existing dependencies, and available CI tools. Do not introduce new paid services, external infrastructure, or breaking public API changes.
+- Before opening a PR, run the repo&#x27;s relevant test suite and, where feasible, a local or synthetic benchmark demonstrating before/after behavior (timing, allocations, memory, or CI step duration). If a change cannot be verified cleanly, leave it out of PRs and list it under &quot;Unverified / Needs Telemetry.&quot;
+- Keep each PR minimal, isolated, and reversible, splitting changes whenever risk levels differ. Never mix unrelated refactors into an optimization PR.
+
+Deliverables:
+- Open one PR per verified, high-signal win.
+- Start every PR description with `COMPUTE WINS`.
+- Include in each PR description: expected impact, risk tier (`low`, `medium`, `high`), before/after evidence (or why it is structural/static), key trade-offs, and rollback path.
+- Conclude with a concise summary ranking all opened PRs by impact and risk, plus any deferred hypotheses requiring production profiles.
+
+Apply yagni, Elon Musk 5 laws, boy Scout rule. We want nil trade offs and regression seeking the goal</pre><button type="button" class="copy" data-copy>Copy</button></details></article>
 <article class="card" data-kind="prompt" data-topic="code-quality" data-search="continuous maintenance and cleanup loops prompt to address dead code, stale feature flags, flaky tests, ci cost reduction, and documentation drift as they occur. code-quality cleanup technical-debt ## continuous maintenance and cleanup loops
 
 address dead/unused code with removal, stale feature flags/experiments, flaky tests, ci cost reduction, documentation drift as it occurs or is create due to works. prompt-phrases/code-quality/continuous-maintenance.md"><div class="card-head"><span class="label">Code quality</span><a class="path" href="prompt-phrases/code-quality/continuous-maintenance.md">prompt-phrases/code-quality/continuous-maintenance.md</a></div><h2>Continuous maintenance and cleanup loops</h2><p class="desc">Prompt to address dead code, stale feature flags, flaky tests, CI cost reduction, and documentation drift as they occur.</p><div class="tags"><span class="tag">#code-quality</span><span class="tag">#cleanup</span><span class="tag">#technical-debt</span></div><details class="prompt"><summary>Show prompt</summary><pre>## Continuous maintenance and cleanup loops
