@@ -2,7 +2,7 @@
 
 Skills and prompt phrases, indexed from each file's own frontmatter.
 
-- [Interactive index](index.html) — searchable, filterable card index (63 entries)
+- [Interactive index](index.html) — searchable, filterable card index (64 entries)
 - [Prompt phrase library](prompt-phrases/README.md)
 - Rebuild this index: `python3 scripts/build_index.py`
 
@@ -40,7 +40,7 @@ Skills and prompt phrases, indexed from each file's own frontmatter.
 | [vibe](vibe/SKILL.md) | Sourced improvement experiments — research candidate ideas, benchmark each in an isolated Git clone against a fresh baseline, keep only measured wins, apply at finish. Use when asked to improve a project with evidence, test a performance or quality hypothesis, harvest ideas from GitHub, Hacker News, arXiv papers, Hugging Face or ModelScope, or when the vibe_full / vibe_discover tools are registered. |
 | [witnessed-work](witnessed-work/SKILL.md) | Create, verify, and close witnessed artifacts (evidence-backed deliverables that persist past the session). Covers loop-closing discipline, contradiction logging, out-of-band directive handling, identity tracking, and the verification gate. For Juan's Telos framework: P0 (stance paradox) → S2 (make work witnessable) / G4 (reputation compounding). |
 
-## Prompt phrases (34)
+## Prompt phrases (35)
 
 | Title | Topic | Path | Description |
 |-------|-------|------|-------------|
@@ -60,6 +60,7 @@ Skills and prompt phrases, indexed from each file's own frontmatter.
 | Radical simplification: cut LOC, break up god files, then do the work via checked sub-threads | code-quality | [prompt-phrases/code-quality/radical-simplification.md](prompt-phrases/code-quality/radical-simplification.md) | Prompt to force a full-codebase simplification pass: at least 30% fewer lines overall, god files split up, helpers and methods unified for reuse, branching flattened, legibility and interpretability raised, bloat deleted, executed end to end by the agent through sub-threads it checks itself. |
 | Replace custom code with open, maintained libraries | code-quality | [prompt-phrases/code-quality/replace-custom-with-libraries.md](prompt-phrases/code-quality/replace-custom-with-libraries.md) | Prompt to list custom solutions that could be replaced by open, maintained libraries for performance and simplification. |
 | Shift left: prevent errors upstream | code-quality | [prompt-phrases/code-quality/shift-left-error-prevention.md](prompt-phrases/code-quality/shift-left-error-prevention.md) | Prompt to respond to any correction or discovered problem by fixing the root cause and moving prevention upstream: architecture, data structures and types first, then tests, static checks and upfront validation, all under YAGNI and Musk's 5 laws. |
+| Slop audit: find and remove LLM-added code | code-quality | [prompt-phrases/code-quality/slop-audit.md](prompt-phrases/code-quality/slop-audit.md) | Prompt to audit a codebase for LLM slop, adversarially prove each finding is unnecessary, and remove it through verified subagent work. |
 | Small, reviewable, reversible changes and isolation | code-quality | [prompt-phrases/code-quality/small-reversible-changes.md](prompt-phrases/code-quality/small-reversible-changes.md) | Prompt to default to minimum-diff, high-locality edits and avoid premature abstractions. |
 | Read all code comments and identify workarounds | code-quality | [prompt-phrases/code-quality/workaround-comments.md](prompt-phrases/code-quality/workaround-comments.md) | Prompt to find workaround/special-case/hack comments, fix them in place, then remove the comments that justified inconsistent design. |
 | Exercise abstract thinking | meta | [prompt-phrases/meta/abstract-thinking.md](prompt-phrases/meta/abstract-thinking.md) | Directive to reason at a higher level of abstraction before solving. |
