@@ -161,6 +161,7 @@ This directory contains engineering prompts and directives, organized by topic.
 | Past-week choices to rules | meta/past-week-choices-to-rules.md | Turn repeated choices into standing rules |
 | Perspective modeling for communication | meta/perspective-modeling-communication.md | Reader model + fresh-agent clarity loop |
 | Agent inefficiency forensics | meta/agent-inefficiency-forensics.md | Mine 30 days of agent history for silly slowdowns and blockers |
+| Tool-call latency audit | meta/tool-call-latency-audit.md | Audit session history for tool-call wall-clock time, ship verified latency PRs |
 | Rewrite in practitioner language | meta/practitioner-language-rewrite.md | Field-practitioner terms without constraining model intelligence |
 | Reduce test suite | testing/reduce-test-suite.md | Cut low-value tests |
 | Test sweep | testing/test-sweep.md | Remove tests that re-assert source |

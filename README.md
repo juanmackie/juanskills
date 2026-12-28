@@ -2,7 +2,7 @@
 
 Skills and prompt phrases, indexed from each file's own frontmatter.
 
-- [Interactive index](index.html) — searchable, filterable card index (62 entries)
+- [Interactive index](index.html) — searchable, filterable card index (63 entries)
 - [Prompt phrase library](prompt-phrases/README.md)
 - Rebuild this index: `python3 scripts/build_index.py`
 
@@ -40,7 +40,7 @@ Skills and prompt phrases, indexed from each file's own frontmatter.
 | [vibe](vibe/SKILL.md) | Sourced improvement experiments — research candidate ideas, benchmark each in an isolated Git clone against a fresh baseline, keep only measured wins, apply at finish. Use when asked to improve a project with evidence, test a performance or quality hypothesis, harvest ideas from GitHub, Hacker News, arXiv papers, Hugging Face or ModelScope, or when the vibe_full / vibe_discover tools are registered. |
 | [witnessed-work](witnessed-work/SKILL.md) | Create, verify, and close witnessed artifacts (evidence-backed deliverables that persist past the session). Covers loop-closing discipline, contradiction logging, out-of-band directive handling, identity tracking, and the verification gate. For Juan's Telos framework: P0 (stance paradox) → S2 (make work witnessable) / G4 (reputation compounding). |
 
-## Prompt phrases (33)
+## Prompt phrases (34)
 
 | Title | Topic | Path | Description |
 |-------|-------|------|-------------|
@@ -71,6 +71,7 @@ Skills and prompt phrases, indexed from each file's own frontmatter.
 | Perspective modeling for communication | meta | [prompt-phrases/meta/perspective-modeling-communication.md](prompt-phrases/meta/perspective-modeling-communication.md) | Prompt to model the reader's perspective, separate private context from message content, and compress for clarity until a fresh agent understands without clarification. |
 | Rewrite a prompt in field-practitioner language without constraining the model | meta | [prompt-phrases/meta/practitioner-language-rewrite.md](prompt-phrases/meta/practitioner-language-rewrite.md) | Prompt to rewrite a prompt in terms that use a field practitioner's language, and to ensure the instructions will not constrain a future model's intelligence. |
 | Identify ten things I most need you to do, and get them done | meta | [prompt-phrases/meta/ten-things-overnight.md](prompt-phrases/meta/ten-things-overnight.md) | Prompt to hand the agent free judgment for an autonomous work session: pick the ten highest-need tasks, do them, avoid irreversible or destructive changes, and report back. |
+| Audit session history for tool-call wall-clock time | meta | [prompt-phrases/meta/tool-call-latency-audit.md](prompt-phrases/meta/tool-call-latency-audit.md) | Prompt to audit session and execution history for tool-call wall-clock time, quantify wait versus active work, and ship verified PRs for the highest-leverage latency fixes. |
 | Most unreasonably ambitious task | meta | [prompt-phrases/meta/unreasonably-ambitious-task.md](prompt-phrases/meta/unreasonably-ambitious-task.md) | Prompt to identify the most unreasonably ambitious, potentially impossible task worth attempting. |
 | 10x improvement plan | misc | [prompt-phrases/misc/ten-x-improvement-plan.md](prompt-phrases/misc/ten-x-improvement-plan.md) | Prompt to find high-leverage 10x improvements and produce a plan to execute them. |
 | Delete dead code and unused dependencies | testing | [prompt-phrases/testing/delete-dead-code.md](prompt-phrases/testing/delete-dead-code.md) | Prompt to delete dead code, unused dependencies, finished feature flags, and duplicate helpers without changing behavior, then show before/after. |
