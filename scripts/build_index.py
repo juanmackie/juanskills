@@ -215,6 +215,9 @@ body {{ font:15px/1.5 var(--font-ui); }}
 .wrap {{ max-width:1200px; margin:0 auto; padding:var(--s4); }}
 .label {{ font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }}
 header {{ border-bottom:1px solid var(--dim); padding-bottom:var(--s4); margin-bottom:var(--s3); }}
+.nav {{ display:flex; flex-wrap:wrap; gap:var(--s1) var(--s3); margin-top:var(--s3); }}
+.nav a {{ font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--info); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }}
+.nav a:hover {{ color:var(--ink); text-decoration:underline; }}
 h1 {{ font:500 26px var(--font-label); letter-spacing:.12em; text-transform:uppercase; margin:0 0 var(--s2); }}
 .count {{ font:14px var(--font-data); color:var(--dim); margin:0; }}
 .controls {{ display:flex; flex-wrap:wrap; gap:var(--s2); align-items:center; padding:var(--s3) 0; border-bottom:1px solid color-mix(in srgb,var(--dim) 40%,transparent); }}
@@ -256,6 +259,10 @@ details.prompt pre {{ white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.
   <div class="label">juanskills</div>
   <h1>Skill and prompt index</h1>
   <p class="count">{len(skills)} skills · {len(prompts)} prompt phrases · {total} entries</p>
+  <nav class="nav" aria-label="Index pages">
+    <a href="README.md">Plain index</a>
+    <a href="prompt-phrases/README.md">Prompt phrase index</a>
+  </nav>
 </header>
 <div class="controls">
   <label class="label" for="q">Search</label>
@@ -323,16 +330,73 @@ details.prompt pre {{ white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.
 """
 
 
+def md(s: str) -> str:
+    """Escape text for a Markdown table cell."""
+    return s.replace("|", "\\|").replace("\n", " ")
+
+
+def render_prompts_readme(prompts: list[dict]) -> str:
+    """Render prompt-phrases/README.md, grouped and linked by topic."""
+    by_topic: dict[str, list[dict]] = {}
+    for it in prompts:
+        by_topic.setdefault(it["topic"], []).append(it)
+    topics = sorted(by_topic)
+    out = [
+        "# Prompt phrases",
+        "",
+        "Curated engineering prompts, directives, and quick-reference snippets. One prompt per file,",
+        "grouped by topic and generated from each file's header block.",
+        "",
+        f"- [Interactive index](../index.html) — searchable, filterable across all {len(prompts)} prompts and the skills",
+        "- [Repository index](../README.md) — all skills and prompt phrases",
+        "- Rebuild every index page: `python3 scripts/build_index.py`",
+        "",
+        "## Topics",
+        "",
+    ]
+    for topic in topics:
+        label = TOPIC_LABELS.get(topic, topic)
+        out.append(f"- [{label}](#{topic}) ({len(by_topic[topic])})")
+    out.append("")
+    for topic in topics:
+        label = TOPIC_LABELS.get(topic, topic)
+        out += [
+            f"## {label}",
+            "",
+            "| Prompt | File | Tags | Description |",
+            "|--------|------|------|-------------|",
+        ]
+        for it in sorted(by_topic[topic], key=lambda i: i["title"].lower()):
+            tags = " ".join(f"#{t}" for t in it["tags"])
+            out.append(
+                f"| [{md(it['title'])}]({it['path'][len('prompt-phrases/'):]}) "
+                f"| `{it['path'][len('prompt-phrases/'):]}` | {md(tags)} | {md(it['description'])} |"
+            )
+        out.append("")
+    out += [
+        "## Usage rules",
+        "",
+        "- One topic per file. Do not append new prompts to an existing file.",
+        "- Use kebab-case file names.",
+        "- Keep folder depth to 2-3 levels max.",
+        "- Add a header block to every file: title, tags, status, last reviewed, source, description.",
+        "- Never edit the original `Snippets` file until all replacements are verified.",
+        "",
+    ]
+    return "\n".join(out)
+
+
 def render_readme(items: list[dict]) -> str:
     skills = [i for i in items if i["kind"] == "skill"]
     prompts = [i for i in items if i["kind"] == "prompt"]
+    topics = sorted({i["topic"] for i in prompts})
     out = [
         "# juanskills",
         "",
         "Skills and prompt phrases, indexed from each file's own frontmatter.",
         "",
         f"- [Interactive index](index.html) — searchable, filterable card index ({len(items)} entries)",
-        "- [Prompt phrase library](prompt-phrases/README.md)",
+        "- [Prompt phrase index](prompt-phrases/README.md) — all prompts grouped by topic with tags",
         "- Rebuild this index: `python3 scripts/build_index.py`",
         "",
         f"## Skills ({len(skills)})",
@@ -341,18 +405,23 @@ def render_readme(items: list[dict]) -> str:
         "|-------|-------------|",
     ]
     for it in skills:
-        out.append(f"| [{it['title']}]({it['path']}) | {it['description'].replace('|', '\\|')} |")
+        out.append(f"| [{it['title']}]({it['path']}) | {md(it['description'])} |")
     out += [
         "",
         f"## Prompt phrases ({len(prompts)})",
+        "",
+        "Browse by topic: "
+        + " · ".join(
+            f"[{TOPIC_LABELS.get(t, t)}](prompt-phrases/README.md#{t})" for t in topics
+        ),
         "",
         "| Title | Topic | Path | Description |",
         "|-------|-------|------|-------------|",
     ]
     for it in prompts:
         out.append(
-            f"| {it['title'].replace('|', '\\|')} | {it['topic']} | [{it['path']}]({it['path']}) | "
-            f"{it['description'].replace('|', '\\|')} |"
+            f"| {md(it['title'])} | [{it['topic']}](prompt-phrases/README.md#{it['topic']}) "
+            f"| [{it['path']}]({it['path']}) | {md(it['description'])} |"
         )
     out.append("")
     return "\n".join(out)
@@ -368,12 +437,15 @@ def main() -> int:
         raise SystemExit("no skills or prompts found under " + root)
     with open(os.path.join(root, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(render_html(items))
+    prompts = [it for it in items if it["kind"] == "prompt"]
     with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as fh:
         fh.write(render_readme(items))
+    with open(os.path.join(root, "prompt-phrases", "README.md"), "w", encoding="utf-8") as fh:
+        fh.write(render_prompts_readme(prompts))
     kinds = {}
     for it in items:
         kinds[it["kind"]] = kinds.get(it["kind"], 0) + 1
-    print(f"indexed {len(items)} entries {kinds} -> index.html, README.md")
+    print(f"indexed {len(items)} entries {kinds} -> index.html, README.md, prompt-phrases/README.md")
     return 0
 
 
