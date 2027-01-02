@@ -28,6 +28,8 @@ TOPIC_LABELS = {
     "misc": "Misc",
 }
 
+TOPIC_ORDER = ["architecture", "code-quality", "meta", "testing", "misc"]
+
 
 def read(path: str) -> str:
     with open(path, encoding="utf-8", errors="replace") as fh:
@@ -151,184 +153,367 @@ def esc(s: str) -> str:
 def render_html(items: list[dict]) -> str:
     skills = [i for i in items if i["kind"] == "skill"]
     prompts = [i for i in items if i["kind"] == "prompt"]
-    topics = sorted({i["topic"] for i in prompts})
     total = len(items)
+    present = {i["topic"] for i in prompts}
+    topics = [t for t in TOPIC_ORDER if t in present] + sorted(present - set(TOPIC_ORDER))
 
-    cards: list[str] = []
-    for it in items:
+    def render_card(it: dict) -> str:
+        rel = it["path"]
+        slug = re.sub(r"[^a-z0-9]+", "-", rel.lower()).strip("-")
         kind = it["kind"]
         label = "Skill" if kind == "skill" else TOPIC_LABELS.get(it["topic"], it["topic"])
-        search = " ".join([it["title"], it["description"], " ".join(it["tags"]), it["body"], it["path"]]).lower()
-        tags_html = ""
+        tag_html = ""
         if it["tags"]:
-            tags_html = '<div class="tags">' + "".join(
-                f'<span class="tag">#{esc(t)}</span>' for t in it["tags"]
+            tag_html = '<div class="tags">' + "".join(
+                f'<button type="button" class="tag" data-tag="{esc(t)}">#{esc(t)}</button>'
+                for t in it["tags"]
             ) + "</div>"
-        extra = ""
+        desc = it["description"]
+        more = '<button type="button" class="more">More</button>' if len(desc) > 200 else ""
+        prompt_extra = ""
+        copybtn = ""
         if kind == "prompt" and it["body"]:
-            extra = (
-                '<details class="prompt"><summary>Show prompt</summary>'
-                f'<pre>{esc(it["body"])}</pre>'
-                '<button type="button" class="copy" data-copy>Copy</button>'
-                "</details>"
+            copybtn = '<button type="button" class="btn copy" data-copy>Copy prompt</button>'
+            prompt_extra = (
+                '<details class="prompt-box"><summary>Show full prompt</summary>'
+                f'<pre>{esc(it["body"])}</pre></details>'
             )
-        cards.append(
-            f'<article class="card" data-kind="{kind}" data-topic="{esc(it["topic"])}" '
+        search = " ".join([
+            it["title"], it["description"], " ".join(it["tags"]),
+            " ".join("#" + t for t in it["tags"]), it["body"], it["path"],
+        ]).lower()
+        topic = it["topic"] if kind == "prompt" else "skills"
+        return (
+            f'<article class="entry" id="{slug}" data-kind="{kind}" data-topic="{esc(topic)}" '
             f'data-search="{esc(search)}">'
-            f'<div class="card-head"><span class="label">{esc(label)}</span>'
-            f'<a class="path" href="{esc(it["path"])}">{esc(it["path"])}</a></div>'
-            f'<h2>{esc(it["title"])}</h2>'
-            f'<p class="desc">{esc(it["description"])}</p>'
-            f"{tags_html}{extra}</article>"
+            f'<div class="entry-head"><span class="badge">{esc(label)}</span>'
+            f'<h3><a href="{esc(rel)}">{esc(it["title"])}</a></h3>{tag_html}</div>'
+            f'<p class="desc">{esc(desc)}</p>'
+            f'<div class="entry-meta"><a class="path" href="{esc(rel)}">{esc(rel)}</a>'
+            f'{copybtn}{more}</div>'
+            f'{prompt_extra}</article>'
         )
-    cards_html = "\n".join(cards)
 
-    filter_buttons = ['<button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>',
-                      f'<button type="button" class="chip" data-filter="skill" aria-pressed="false">Skills ({len(skills)})</button>',
-                      f'<button type="button" class="chip" data-filter="prompt" aria-pressed="false">Prompt phrases ({len(prompts)})</button>']
-    topic_buttons = "".join(
-        f'<button type="button" class="chip" data-filter="topic:{esc(t)}" aria-pressed="false">'
-        f"{esc(TOPIC_LABELS.get(t, t))}</button>"
-        for t in topics
-    )
+    def render_group(key: str, heading: str, entries: list[dict]) -> str:
+        cards_html = "\n".join(
+            render_card(it) for it in sorted(entries, key=lambda i: i["title"].lower())
+        )
+        return (
+            f'<section class="group" data-group="{esc(key)}">\n'
+            f'<h2>{esc(heading)} <span class="group-count">{len(entries)}</span></h2>\n'
+            f'{cards_html}\n</section>'
+        )
 
-    return f"""<!doctype html>
+    groups: list[str] = [render_group("skills", f"Skills", skills)]
+    for t in topics:
+        entries = [i for i in prompts if i["topic"] == t]
+        groups.append(render_group(f"topic:{t}", TOPIC_LABELS.get(t, t), entries))
+
+    side = [
+        '<div class="label side-title">View</div>',
+        f'<button type="button" class="filter" data-filter="all" aria-pressed="true">All entries <span class="n">{total}</span></button>',
+        f'<button type="button" class="filter" data-filter="skill" aria-pressed="false">Skills <span class="n">{len(skills)}</span></button>',
+        f'<button type="button" class="filter" data-filter="prompt" aria-pressed="false">Prompt phrases <span class="n">{len(prompts)}</span></button>',
+        '<div class="label side-title">Prompt topics</div>',
+    ]
+    for t in topics:
+        n = sum(1 for i in prompts if i["topic"] == t)
+        side.append(
+            f'<button type="button" class="filter" data-filter="topic:{esc(t)}" aria-pressed="false">'
+            f'{esc(TOPIC_LABELS.get(t, t))} <span class="n">{n}</span></button>'
+        )
+
+    counts = f"{len(skills)} skills · {len(prompts)} prompt phrases · {total} entries"
+    html_doc = r"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>juanskills index</title>
 <style>
-:root {{
+:root {
   --bg:#06101A; --surface:#0C1A28; --ink:#B7D3E6; --dim:#7E9DB6;
   --info:#8FB8FF;
   --font-ui:"IBM Plex Sans",system-ui,sans-serif;
   --font-data:"IBM Plex Mono",ui-monospace,monospace;
   --font-label:"Barlow Condensed","Arial Narrow",sans-serif;
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px;
-  --fast:100ms;
   color-scheme:dark;
-}}
-* {{ box-sizing:border-box; }}
-html,body {{ margin:0; background:var(--bg); color:var(--ink); }}
-body {{ font:15px/1.5 var(--font-ui); }}
-.wrap {{ max-width:1200px; margin:0 auto; padding:var(--s4); }}
-.label {{ font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }}
-header {{ border-bottom:1px solid var(--dim); padding-bottom:var(--s4); margin-bottom:var(--s3); }}
-.nav {{ display:flex; flex-wrap:wrap; gap:var(--s1) var(--s3); margin-top:var(--s3); }}
-.nav a {{ font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--info); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }}
-.nav a:hover {{ color:var(--ink); text-decoration:underline; }}
-h1 {{ font:500 26px var(--font-label); letter-spacing:.12em; text-transform:uppercase; margin:0 0 var(--s2); }}
-.count {{ font:14px var(--font-data); color:var(--dim); margin:0; }}
-.controls {{ display:flex; flex-wrap:wrap; gap:var(--s2); align-items:center; padding:var(--s3) 0; border-bottom:1px solid color-mix(in srgb,var(--dim) 40%,transparent); }}
-.controls input {{ flex:1 1 260px; min-width:0; }}
-input {{ min-height:44px; background:var(--surface); color:var(--ink); border:1px solid var(--dim); padding:0 var(--s2); font:16px var(--font-ui); }}
-input::placeholder {{ color:var(--dim); }}
-button {{ min-height:44px; border-radius:0; font:16px var(--font-ui); padding:0 var(--s3); cursor:pointer; background:transparent; color:var(--ink); border:1px solid var(--dim); }}
-button:hover {{ background:var(--ink); color:var(--bg); }}
-button[aria-pressed="true"] {{ background:var(--ink); color:var(--bg); font-weight:600; }}
-.chips {{ display:flex; flex-wrap:wrap; gap:var(--s2); }}
-:focus-visible {{ outline:2px solid var(--ink); outline-offset:2px; }}
-.statusline {{ font:14px var(--font-data); color:var(--dim); margin:var(--s3) 0 0; }}
-.grid {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); gap:var(--s3); margin-top:var(--s3); }}
-.card {{ background:var(--surface); border:1px solid color-mix(in srgb,var(--dim) 40%,transparent); padding:var(--s3); min-width:0; }}
-.card-head {{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1) var(--s3); align-items:baseline; }}
-.path {{ font:13px var(--font-data); color:var(--dim); text-decoration:none; overflow-wrap:anywhere; }}
-.path:hover {{ color:var(--ink); text-decoration:underline; }}
-.card h2 {{ font:500 20px var(--font-ui); margin:var(--s2) 0; overflow-wrap:anywhere; }}
-.desc {{ margin:0; color:var(--ink); }}
-.tags {{ display:flex; flex-wrap:wrap; gap:var(--s1) var(--s2); margin-top:var(--s2); }}
-.tag {{ font:13px var(--font-data); color:var(--info); }}
-details.prompt {{ margin-top:var(--s3); }}
-details.prompt summary {{ min-height:44px; display:flex; align-items:center; cursor:pointer; font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }}
-details.prompt summary:hover {{ color:var(--ink); }}
-details.prompt pre {{ white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.6 var(--font-data); background:var(--bg); border:1px solid color-mix(in srgb,var(--dim) 40%,transparent); padding:var(--s3); margin:var(--s2) 0; }}
-.copy {{ font-size:14px; min-height:44px; }}
-.hidden {{ display:none; }}
-.empty {{ display:none; padding:var(--s5) 0; color:var(--dim); font:16px var(--font-ui); }}
-@media (max-width:420px) {{
-  .wrap {{ padding:var(--s2); }}
-  .grid {{ grid-template-columns:minmax(0,1fr); }}
-}}
-@media (prefers-reduced-motion:reduce) {{ * {{ transition:none !important; animation:none !important; }} }}
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html,body { margin:0; background:var(--bg); color:var(--ink); }
+body { font:15px/1.5 var(--font-ui); -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1240px; margin:0 auto; padding:var(--s4) var(--s4) var(--s5); }
+.skip { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--bg); padding:8px 12px; z-index:100; }
+.skip:focus { left:8px; }
+.label { font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+.masthead { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--s3); padding-bottom:var(--s3); }
+h1 { font:500 30px/1.1 var(--font-label); letter-spacing:.1em; text-transform:uppercase; margin:var(--s1) 0 var(--s2); }
+.count { font:13px var(--font-data); color:var(--dim); margin:0; }
+.nav { display:flex; flex-wrap:wrap; gap:var(--s1) var(--s3); }
+.nav a { font:500 13px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--info); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+.nav a:hover { color:var(--ink); text-decoration:underline; }
+.toolbar { position:sticky; top:0; z-index:20; background:var(--bg); display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); padding:var(--s2) 0; border-top:1px solid color-mix(in srgb,var(--dim) 45%,transparent); border-bottom:1px solid color-mix(in srgb,var(--dim) 45%,transparent); }
+.searchbox { flex:1 1 420px; display:flex; align-items:center; gap:var(--s2); min-width:0; }
+input[type=search] { flex:1; min-width:0; min-height:44px; background:var(--surface); color:var(--ink); border:1px solid var(--dim); padding:0 var(--s2); font:16px var(--font-ui); }
+input[type=search]::placeholder { color:var(--dim); }
+kbd { font:12px var(--font-data); color:var(--dim); border:1px solid color-mix(in srgb,var(--dim) 45%,transparent); padding:2px 6px; }
+.statusline { font:13px var(--font-data); color:var(--dim); margin:0; }
+button { font:inherit; color:inherit; }
+.btn { min-height:36px; padding:0 var(--s2); background:transparent; border:1px solid var(--dim); color:var(--ink); cursor:pointer; font-size:13px; }
+.btn:hover { background:var(--ink); color:var(--bg); }
+.btn.copy { font:500 11px var(--font-label); letter-spacing:.1em; text-transform:uppercase; min-height:30px; }
+:focus-visible { outline:2px solid var(--info); outline-offset:2px; }
+.layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:var(--s5); align-items:start; margin-top:var(--s4); }
+.side { position:sticky; top:76px; display:flex; flex-direction:column; gap:2px; }
+.side-title { margin:var(--s2) 0 var(--s1); padding-left:10px; }
+.side-title:first-child { margin-top:0; }
+.side .filter { display:flex; justify-content:space-between; align-items:center; gap:var(--s2); width:100%; min-height:38px; padding:6px 10px; background:transparent; border:0; border-left:2px solid transparent; color:var(--ink); cursor:pointer; text-align:left; font-size:14px; }
+.side .filter:hover { background:var(--surface); }
+.side .filter[aria-pressed="true"] { background:var(--surface); border-left-color:var(--info); color:#fff; }
+.side .n { font:12px var(--font-data); color:var(--dim); }
+.group { margin-bottom:var(--s5); }
+.group h2 { display:flex; align-items:baseline; gap:var(--s2); margin:0; padding-bottom:var(--s1); border-bottom:1px solid var(--dim); font:500 19px var(--font-label); letter-spacing:.14em; text-transform:uppercase; }
+.group-count { font:13px var(--font-data); letter-spacing:0; text-transform:none; color:var(--dim); }
+.entry { padding:var(--s3) 0; border-bottom:1px solid color-mix(in srgb,var(--dim) 25%,transparent); }
+.entry:last-child { border-bottom:0; }
+.entry-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1) var(--s2); }
+.badge { flex:none; font:600 11px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); border:1px solid color-mix(in srgb,var(--dim) 45%,transparent); padding:1px 6px; }
+.entry h3 { flex:1 1 240px; margin:0; font:500 18px/1.3 var(--font-ui); overflow-wrap:anywhere; }
+.entry h3 a { color:var(--ink); text-decoration:none; }
+.entry h3 a:hover { text-decoration:underline; text-underline-offset:3px; }
+.tags { display:flex; flex-wrap:wrap; gap:2px var(--s1); }
+.tag { background:transparent; border:0; padding:2px 3px; font:12px var(--font-data); color:var(--info); cursor:pointer; }
+.tag:hover { text-decoration:underline; color:#fff; }
+.desc { margin:var(--s2) 0 0; max-width:88ch; font-size:14px; line-height:1.55; color:var(--ink); overflow-wrap:anywhere; }
+.desc.clamped { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.entry-meta { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); margin-top:var(--s2); }
+.path { font:12px var(--font-data); color:var(--dim); text-decoration:none; overflow-wrap:anywhere; }
+.path:hover { color:var(--ink); text-decoration:underline; }
+.more { background:transparent; border:0; padding:2px 4px; font:500 11px var(--font-label); letter-spacing:.1em; text-transform:uppercase; color:var(--info); cursor:pointer; }
+.more:hover { text-decoration:underline; }
+details.prompt-box { margin-top:var(--s2); }
+details.prompt-box summary { display:inline-flex; align-items:center; min-height:32px; cursor:pointer; list-style:none; font:500 11px var(--font-label); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+details.prompt-box summary::-webkit-details-marker { display:none; }
+details.prompt-box summary::before { content:"+"; margin-right:6px; color:var(--info); }
+details.prompt-box[open] summary::before { content:"\2212"; }
+details.prompt-box summary:hover { color:var(--ink); }
+details.prompt-box pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:var(--s2) 0 0; padding:var(--s3); background:var(--surface); border:1px solid color-mix(in srgb,var(--dim) 45%,transparent); font:14px/1.6 var(--font-data); }
+.empty { padding:var(--s5) 0; color:var(--dim); }
+.hidden { display:none !important; }
+@media (max-width: 820px) {
+  .wrap { padding:var(--s3); }
+  .layout { grid-template-columns:1fr; gap:var(--s3); }
+  .side { position:static; flex-direction:row; flex-wrap:wrap; gap:var(--s1); }
+  .side-title { width:100%; margin:0; padding:0; }
+  .side .filter { width:auto; border:1px solid color-mix(in srgb,var(--dim) 45%,transparent); border-left-width:1px; }
+  .side .filter[aria-pressed="true"] { border-color:var(--info); }
+  .toolbar { gap:var(--s1) var(--s2); }
+  kbd { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#results">Skip to results</a>
 <div class="wrap">
-<header>
-  <div class="label">juanskills</div>
-  <h1>Skill and prompt index</h1>
-  <p class="count">{len(skills)} skills · {len(prompts)} prompt phrases · {total} entries</p>
+<header class="masthead">
+  <div>
+    <div class="label">juanskills</div>
+    <h1>Skill &amp; prompt index</h1>
+    <p class="count">__COUNTS__</p>
+  </div>
   <nav class="nav" aria-label="Index pages">
     <a href="README.md">Plain index</a>
     <a href="prompt-phrases/README.md">Prompt phrase index</a>
   </nav>
 </header>
-<div class="controls">
-  <label class="label" for="q">Search</label>
-  <input id="q" type="search" placeholder="Filter by title, description, tag or text" autocomplete="off">
-  <div class="chips" role="group" aria-label="Filter by type">
-    {''.join(filter_buttons)}
+<div class="toolbar" id="toolbar">
+  <div class="searchbox">
+    <label class="label" for="q">Search</label>
+    <input id="q" type="search" placeholder="Try: performance, root cause, #audit, slop" autocomplete="off" spellcheck="false">
+    <kbd title="Press / to search">/</kbd>
+    <button type="button" id="clear" class="btn" hidden>Clear</button>
   </div>
-  <div class="chips" role="group" aria-label="Filter prompt phrases by topic">
-    {topic_buttons}
-  </div>
+  <p class="statusline" id="status" role="status">Showing __TOTAL__ of __TOTAL__</p>
 </div>
-<p class="statusline" id="status" role="status">Showing {total} of {total}</p>
-<section class="grid" id="grid" aria-label="Index entries">
-{cards_html}
-</section>
-<p class="empty" id="empty">No entries match that filter.</p>
+<main class="layout">
+  <aside class="side" aria-label="Filter entries">
+__SIDEBAR__
+  </aside>
+  <div class="results" id="results">
+__GROUPS__
+    <p class="empty" id="empty" hidden>No entries match that filter. <button type="button" id="reset" class="btn">Reset</button></p>
+  </div>
+</main>
 </div>
 <script>
-(function () {{
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
   var q = document.getElementById('q');
+  var clear = document.getElementById('clear');
+  var reset = document.getElementById('reset');
   var status = document.getElementById('status');
   var empty = document.getElementById('empty');
   var active = 'all';
-  function apply() {{
-    var term = (q.value || '').trim().toLowerCase();
+
+  function parseTerms() {
+    var raw = (q.value || '').trim().toLowerCase();
+    var out = [], m, re = /"([^"]+)"|(\S+)/g;
+    while (raw && (m = re.exec(raw))) {
+      var t = (m[1] || m[2]).trim();
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  function hasAll(hay, ts) {
+    for (var i = 0; i < ts.length; i++) { if (hay.indexOf(ts[i]) === -1) return false; }
+    return true;
+  }
+  function filterOk(card, f) {
+    if (f === 'all') return true;
+    if (f === 'skill') return card.getAttribute('data-kind') === 'skill';
+    if (f === 'prompt') return card.getAttribute('data-kind') === 'prompt';
+    if (f.indexOf('topic:') === 0) return card.getAttribute('data-topic') === f.slice(6);
+    return true;
+  }
+  function syncHash() {
+    var parts = [];
+    if (q.value.trim()) parts.push('q=' + encodeURIComponent(q.value.trim()));
+    if (active !== 'all') parts.push('view=' + encodeURIComponent(active));
+    var h = parts.length ? '#' + parts.join('&') : '';
+    try { history.replaceState(null, '', h ? h : location.pathname + location.search); }
+    catch (e) { if (h) location.hash = h; }
+  }
+  function apply() {
+    var ts = parseTerms();
+    var counts = {};
+    filters.forEach(function (b) { counts[b.getAttribute('data-filter')] = 0; });
     var shown = 0;
-    cards.forEach(function (card) {{
-      var kind = card.getAttribute('data-kind');
-      var topic = card.getAttribute('data-topic');
-      var typeOk = active === 'all' || (active === 'skill' ? kind === 'skill' : active === 'prompt' ? kind === 'prompt' : active.indexOf('topic:') === 0 && topic === active.slice(6));
-      var searchOk = !term || (card.getAttribute('data-search') || '').indexOf(term) !== -1;
-      var ok = typeOk && searchOk;
-      card.classList.toggle('hidden', !ok);
-      if (ok) shown++;
-    }});
-    status.textContent = 'Showing ' + shown + ' of ' + cards.length;
-    empty.style.display = shown ? 'none' : 'block';
-  }}
-  chips.forEach(function (chip) {{
-    chip.addEventListener('click', function () {{
-      active = chip.getAttribute('data-filter');
-      chips.forEach(function (c) {{ c.setAttribute('aria-pressed', String(c === chip)); }});
+    cards.forEach(function (card) {
+      var okSearch = hasAll(card.getAttribute('data-search') || '', ts);
+      filters.forEach(function (b) {
+        var f = b.getAttribute('data-filter');
+        if (okSearch && filterOk(card, f)) counts[f]++;
+      });
+      var show = okSearch && filterOk(card, active);
+      card.classList.toggle('hidden', !show);
+      if (show) shown++;
+    });
+    groups.forEach(function (g) {
+      var all = g.querySelectorAll('.entry');
+      var vis = g.querySelectorAll('.entry:not(.hidden)');
+      g.classList.toggle('hidden', vis.length === 0);
+      var label = g.querySelector('.group-count');
+      if (label) label.textContent = vis.length === all.length ? String(all.length) : vis.length + ' of ' + all.length;
+    });
+    filters.forEach(function (b) {
+      var f = b.getAttribute('data-filter');
+      var n = b.querySelector('.n');
+      if (n) n.textContent = String(counts[f] || 0);
+      b.setAttribute('aria-pressed', String(f === active));
+    });
+    var msg = 'Showing ' + shown + ' of ' + cards.length;
+    var term = q.value.trim();
+    if (term) msg += ' for \u201c' + term + '\u201d';
+    status.textContent = msg;
+    empty.hidden = shown !== 0;
+    clear.hidden = !term;
+    syncHash();
+  }
+  filters.forEach(function (b) {
+    b.addEventListener('click', function () {
+      active = b.getAttribute('data-filter');
       apply();
-    }});
-  }});
+      if (window.matchMedia('(max-width: 820px)').matches) {
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
   q.addEventListener('input', apply);
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {{
-    btn.addEventListener('click', function () {{
-      var pre = btn.parentNode.querySelector('pre');
+  clear.addEventListener('click', function () { q.value = ''; q.focus(); apply(); });
+  if (reset) reset.addEventListener('click', function () { q.value = ''; active = 'all'; apply(); });
+  document.addEventListener('keydown', function (e) {
+    var el = e.target || {};
+    var tag = (el.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+    if (e.key === '/' && !typing) { e.preventDefault(); q.focus(); q.select(); }
+    else if (e.key === 'Escape' && document.activeElement === q) {
+      if (q.value) { q.value = ''; apply(); } else { q.blur(); }
+    }
+  });
+  document.querySelectorAll('.tag').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      q.value = '#' + btn.getAttribute('data-tag');
+      q.focus();
+      apply();
+    });
+  });
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var entry = btn.closest('.entry');
+      var pre = entry ? entry.querySelector('pre') : null;
       if (!pre) return;
       var text = pre.textContent;
-      var done = function () {{ btn.textContent = 'Copied'; window.setTimeout(function () {{ btn.textContent = 'Copy'; }}, 1500); }};
-      if (navigator.clipboard && navigator.clipboard.writeText) {{
-        navigator.clipboard.writeText(text).then(done, function () {{}});
-      }}
-    }});
-  }});
+      var old = btn.textContent;
+      var done = function () {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+      } else { fallbackCopy(text, done); }
+    });
+  });
+  document.querySelectorAll('.entry').forEach(function (entry) {
+    var desc = entry.querySelector('.desc');
+    var more = entry.querySelector('.more');
+    if (!desc || !more) return;
+    desc.classList.add('clamped');
+    more.addEventListener('click', function () {
+      var open = desc.classList.toggle('open');
+      desc.classList.toggle('clamped', !open);
+      more.textContent = open ? 'Less' : 'More';
+    });
+  });
+  (function restore() {
+    var h = location.hash.replace(/^#/, '');
+    if (!h || h.indexOf('=') === -1) return;
+    var state = {};
+    h.split('&').forEach(function (p) {
+      var i = p.indexOf('=');
+      if (i > 0) state[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+    });
+    if (state.q) q.value = state.q;
+    if (state.view) active = state.view;
+  })();
   apply();
-}})();
+})();
 </script>
 </body>
 </html>
 """
-
+    html_doc = (
+        html_doc.replace("__COUNTS__", esc(counts))
+        .replace("__TOTAL__", str(total))
+        .replace("__SIDEBAR__", "\n".join(side))
+        .replace("__GROUPS__", "\n".join(groups))
+    )
+    return html_doc
 
 def md(s: str) -> str:
     """Escape text for a Markdown table cell."""
